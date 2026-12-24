@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="Broducate फोटोकॉपी शॉप डेडिकेटेड वर्कर सूट — पासपोर्ट फोटो 8K, PVC कार्ड, PDF स्टूडियो, QR मेकर, WhatsApp फोटो क्लीनर और सरकारी फॉर्म टूल्स।" />
+  <title>Broducate | फोटोकॉपी शॉप वर्कर सूट</title>
+
+  <!-- PWA Manifest (भाग 10 में सक्रिय होगा) -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./css/master.css" />
+</head>
+<body>
+
+  <!-- ==================== 1. मास्टर टॉप हेडर ==================== -->
+  <header class="master-header">
+    <!-- बायाँ भाग: Broducate लोगो -->
+    <div class="header-left">
+      <a href="#passport-8k" class="brand-wrap" id="brandHomeLink" title="Broducate Home">
+        <img id="brandLogoImg" class="brand-logo-img hidden" alt="Broducate Logo" />
+        <div class="brand-text-wrap" id="brandTextLogo">
+          <div class="brand-title">
+            <span class="brand-prefix" id="brandPrefix">Bro</span><span class="brand-suffix" id="brandSuffix">ducate</span>
+          </div>
+          <span class="brand-sub" id="brandSub">फोटोकॉपी शॉप वर्कर सूट</span>
+        </div>
+      </a>
+    </div>
+
+    <!-- मध्य भाग: संदेश / टैगलाइन (डैशबोर्ड से बदलने योग्य) -->
+    <div class="header-center">
+      <div class="tagline-pill">
+        <span class="tagline-spark">✦</span>
+        <span id="headerTagline">आपकी सफलता ही हमारी खुशी</span>
+        <span class="tagline-spark">✦</span>
+      </div>
+    </div>
+
+    <!-- दायाँ भाग: एक्शन बटन + गोल पासपोर्ट फोटो -->
+    <div class="header-right">
+      <button id="pwaInstallBtn" class="hdr-btn hdr-btn-pwa" title="ऐप के रूप में इंस्टॉल करें">
+        <span>📲</span>
+        <span class="hdr-btn-label">ऐप इंस्टॉल</span>
+      </button>
+
+      <button id="reloadToolBtn" class="hdr-btn hdr-btn-icon" title="वर्तमान टूल रीफ्रेश करें">🔄</button>
+      <button id="fullscreenBtn" class="hdr-btn hdr-btn-icon hide-xs" title="फुल स्क्रीन (F11)">⛶</button>
+
+      <button id="openDashboardBtn" class="hdr-btn hdr-btn-admin" title="डेवलपर डैशबोर्ड (Admin)">
+        <span>⚙️</span>
+        <span class="hdr-btn-label hide-sm">डैशबोर्ड</span>
+      </button>
+
+      <!-- गोल आकार का पासपोर्ट फोटो (डैशबोर्ड से बदलने योग्य) -->
+      <div class="owner-photo-ring" id="ownerPhotoRing" title="Broducate संचालक">
+        <img id="ownerPhotoImg" alt="Owner Photo" />
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 2. एकीकृत 12-टूल टॉप नेविगेशन बार ==================== -->
+  <nav class="tools-navbar" aria-label="मुख्य टूल्स नेविगेशन">
+    <button class="nav-scroll-arrow" id="navScrollLeft" aria-label="बाएँ स्क्रॉल">‹</button>
+    <div class="tools-nav-track" id="toolsNavTrack">
+      <!-- JS द्वारा सभी 12 एकसमान बटन (तीसरे स्थान पर इनकम टैक्स) रेंडर होंगे -->
+    </div>
+    <button class="nav-scroll-arrow" id="navScrollRight" aria-label="दाएँ स्क्रॉल">›</button>
+  </nav>
+
+  <!-- ==================== 3. मल्टी-टूल वर्कस्पेस (Keep-Alive Iframes) ==================== -->
+  <main class="workspace-main" id="workspaceMain">
+    <!-- लोडिंग ओवरले -->
+    <div class="tool-loader hidden" id="toolLoader">
+      <div class="loader-spinner"></div>
+      <span id="loaderText">टूल लोड हो रहा है...</span>
+    </div>
+
+    <!-- Keep-Alive Iframe स्टैक (टैब बदलने पर काम सुरक्षित रहेगा) -->
+    <div class="iframe-stack" id="iframeStack"></div>
+
+    <!-- टूल फाइल अभी न बनी होने पर सुंदर प्लेसहोल्डर -->
+    <div class="tool-placeholder hidden" id="toolPlaceholder">
+      <div class="placeholder-card">
+        <div class="placeholder-icon" id="phIcon">🛠️</div>
+        <h2 id="phTitle">टूल तैयार किया जा रहा है</h2>
+        <p id="phDesc">यह मॉड्यूल अगले भाग में जोड़ते ही यहाँ स्वतः काम करने लगेगा।</p>
+        <div class="placeholder-meta">फ़ाइल पथ: <code id="phPath">tools/...</code></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== 4. सबसे नीचे डायनामिक विज्ञापन फ़ुटर ==================== -->
+  <footer class="master-footer">
+    <div class="footer-ad-wrap">
+      <span class="ad-badge">विज्ञापन</span>
+      <div class="footer-ad-text" id="footerAdText">
+        *आपके काम की ऐप्स, भरोसेमंद साईट apps.broducate.com &nbsp;&nbsp; संपर्क करें 9229081234
+      </div>
+    </div>
+    <div class="footer-quick-actions">
+      <a id="footerSiteLink" href="https://apps.broducate.com" target="_blank" rel="noopener" class="footer-chip">
+        🌐 apps.broducate.com
+      </a>
+      <a id="footerCallLink" href="tel:9229081234" class="footer-chip footer-chip-call">
+        📞 9229081234
+      </a>
+    </div>
+  </footer>
+
+  <!-- ==================== 5. टोस्ट नोटिफिकेशन ==================== -->
+  <div id="masterToast" class="master-toast" role="status" aria-live="polite"></div>
+
+  <!-- ==================== 6. डेवलपर डैशबोर्ड मॉड्यूल ओवरले (भाग 2 से जुड़ेगा) ==================== -->
+  <div id="dashboardModal" class="dashboard-modal hidden" aria-hidden="true">
+    <div class="dashboard-modal-shell">
+      <div class="dashboard-modal-bar">
+        <div class="dashboard-modal-title">⚙️ Broducate डेवलपर डैशबोर्ड (लाइव नियंत्रण)</div>
+        <button id="closeDashboardBtn" class="hdr-btn hdr-btn-danger">✕ बंद करें</button>
+      </div>
+      <iframe id="dashboardFrame" class="dashboard-iframe" title="Developer Dashboard"></iframe>
+    </div>
+  </div>
+
+  <script src="./js/master.js"></script>
+</body>
+</html>

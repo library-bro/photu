@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PDF अनलॉक + फिक्स KB कंप्रेसर | Broducate</title>
+
+  <!-- PDF.js एवं jsPDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --dark: #0f172a;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+
+    .layout {
+      max-width: 1620px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    .left-panel {
+      position: sticky;
+      top: 14px;
+    }
+
+    .title-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 11px;
+      margin-bottom: 12px;
+      border-bottom: 1.5px solid #e2e8f0;
+    }
+
+    .title-bar h2 { font-size: 1.02rem; font-weight: 800; }
+
+    .pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .pill-blue { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .pill-green { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .pill-amber { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+    .pill-red { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+
+    /* ड्रॉपज़ोन */
+    .dropzone {
+      border: 2px dashed var(--primary);
+      background: #eff6ff;
+      border-radius: 12px;
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      display: block;
+      margin-bottom: 12px;
+      transition: 0.18s;
+    }
+
+    .dropzone.dragover { background: #dbeafe; transform: scale(0.99); }
+    .dropzone input { display: none; }
+    .dropzone-icon { font-size: 1.85rem; margin-bottom: 4px; }
+    .dropzone strong { display: block; font-size: 0.88rem; color: #1e3a8a; }
+    .dropzone small { font-size: 0.74rem; color: var(--muted); }
+
+    /* पासवर्ड अनलॉक बॉक्स */
+    .pwd-box {
+      background: #fffbeb;
+      border: 1.5px solid #f59e0b;
+      border-radius: 12px;
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+
+    .pwd-box h3 {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #92400e;
+      margin-bottom: 5px;
+    }
+
+    .pwd-box p {
+      font-size: 0.75rem;
+      color: #78350f;
+      line-height: 1.45;
+      margin-bottom: 9px;
+    }
+
+    .pwd-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .pwd-error {
+      color: #dc2626;
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .section-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 11px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .section-head {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #1e293b;
+      margin-bottom: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .field { margin-bottom: 10px; }
+    .field:last-child { margin-bottom: 0; }
+
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-family: inherit;
+      background: #ffffff;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus, select:focus { border-color: var(--primary); }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .mode-btn {
+      padding: 9px 8px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: #1e293b;
+      font-size: 0.79rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.3;
+      transition: 0.15s;
+    }
+
+    .mode-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.25);
+    }
+
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: #334155;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.14s;
+    }
+
+    .chip:hover, .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) { filter: brightness(0.96); transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
+    .btn-dark { background: var(--dark); border-color: var(--dark); color: #fff; }
+    .btn-warning { background: var(--warning); border-color: var(--warning); color: #0f172a; }
+    .btn-danger { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
+    .btn-sm { padding: 5px 9px; font-size: 0.75rem; }
+
+    /* प्रोग्रेस बार */
+    .progress-wrap {
+      margin-top: 10px;
+    }
+
+    .progress-track {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #10b981);
+      transition: width 0.2s ease;
+    }
+
+    .progress-text {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #334155;
+      text-align: center;
+      margin-top: 5px;
+    }
+
+    /* दायाँ पैनल: फ़ाइल स्थिति, परिणाम और पेज थंबनेल्स */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stat-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 11px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .stat-val {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .stat-val.green { color: #059669; }
+    .stat-val.blue { color: #1d4ed8; }
+
+    /* परिणाम बैनर */
+    .result-banner {
+      background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+      border: 1.5px solid #34d399;
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .result-info strong {
+      display: block;
+      font-size: 0.94rem;
+      color: #065f46;
+      margin-bottom: 2px;
+    }
+
+    .result-info span {
+      font-size: 0.8rem;
+      color: #047857;
+      font-weight: 700;
+    }
+
+    .result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    /* पेज थंबनेल ग्रिड */
+    .thumbs-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+    }
+
+    .empty-stage {
+      text-align: center;
+      padding: 46px 22px;
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 14px;
+    }
+
+    .empty-stage h3 { font-size: 1.12rem; margin: 10px 0 6px; }
+    .empty-stage p { font-size: 0.86rem; color: var(--muted); max-width: 480px; margin: 0 auto 14px; line-height: 1.5; }
+
+    .thumbs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+      max-height: 64vh;
+      overflow-y: auto;
+      padding: 4px;
+    }
+
+    .thumb-card {
+      background: #ffffff;
+      border: 2px solid #2563eb;
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: 0.15s;
+      position: relative;
+      user-select: none;
+    }
+
+    .thumb-card.deselected {
+      border-color: #cbd5e1;
+      opacity: 0.45;
+      filter: grayscale(80%);
+    }
+
+    .thumb-card canvas {
+      width: 100%;
+      height: 180px;
+      object-fit: contain;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+    }
+
+    .thumb-foot {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s;
+      z-index: 90;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 1060px) {
+      .layout { grid-template-columns: 1fr; }
+      .left-panel { position: relative; top: 0; }
+      .stats-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 560px) {
+      body { padding: 8px; }
+      .card { padding: 12px; }
+      .mode-grid, .row-2 { grid-template-columns: 1fr; }
+      .thumbs-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="layout">
+    <!-- ==================== बायाँ कंट्रोल पैनल ==================== -->
+    <div class="card left-panel">
+      <div class="title-bar">
+        <h2>🔓 PDF अनलॉक + फिक्स KB</h2>
+        <div style="display:flex; gap:5px; align-items:center;">
+          <span class="pill pill-blue" id="lockStatePill">फ़ाइल चुनें</span>
+          <span class="pill pill-green hidden" id="footerBrandPill">🔖 फ़ुटर ON</span>
+        </div>
+      </div>
+
+      <!-- अपलोड ड्रॉपज़ोन -->
+      <label class="dropzone" id="dropzone">
+        <input type="file" id="fileInput" accept="application/pdf,.pdf" />
+        <div class="dropzone-icon">📄🔒</div>
+        <strong>पासवर्ड-लॉक या बड़ी PDF फ़ाइल चुनें</strong>
+        <small>आधार, बैंक स्टेटमेंट, PAN, मार्कशीट — 100% ऑफ़लाइन व सुरक्षित</small>
+      </label>
+
+      <!-- पासवर्ड इनपुट बॉक्स (केवल लॉक्ड PDF पर दिखेगा) -->
+      <div id="pwdBox" class="pwd-box hidden">
+        <h3>🔒 यह PDF पासवर्ड से सुरक्षित है</h3>
+        <p>
+          • <strong>ई-आधार:</strong> नाम के पहले 4 अक्षर (CAPITAL) + जन्म वर्ष (उदा. <code>RAMA1985</code>)<br>
+          • <strong>ई-पैन:</strong> जन्म तिथि (<code>DDMMYYYY</code>)
+        </p>
+        <div class="pwd-row">
+          <input type="password" id="pdfPwdInput" placeholder="पासवर्ड दर्ज करें..." autocomplete="off" />
+          <button type="button" class="btn btn-sm" id="togglePwdVis" title="देखें/छिपाएँ">👁️</button>
+          <button type="button" class="btn btn-primary btn-sm" id="unlockPwdBtn">🔓 खोलें</button>
+        </div>
+        <div id="pwdError" class="pwd-error hidden">❌ पासवर्ड गलत है! कृपया सही पासवर्ड (CAPITAL/अंक) जांचें।</div>
+      </div>
+
+      <!-- कार्य मोड -->
+      <div class="section-box">
+        <div class="section-head"><span>🎯 कार्य का प्रकार चुनें</span></div>
+        <div class="mode-grid">
+          <button type="button" class="mode-btn active" data-mode="compress" id="btnModeCompress">
+            📉 फिक्स KB कंप्रेस<br><span style="font-size:0.68rem; opacity:0.85;">(+ पासवर्ड हमेशा हटाएँ)</span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="unlock_hd" id="btnModeUnlock">
+            🔓 केवल HD अनलॉक<br><span style="font-size:0.68rem; opacity:0.85;">(फुल क्लैरिटी, बिना लॉक)</span>
+          </button>
+        </div>
+
+        <!-- फिक्स KB विकल्प -->
+        <div id="kbConfigWrap">
+          <div class="field">
+            <label for="inTargetKB">
+              <span>अधिकतम लक्ष्य साइज (KB में)</span>
+              <span style="color:#2563eb; font-weight:800;">ठीक सीमा के नीचे</span>
+            </label>
+            <input type="number" id="inTargetKB" min="20" max="20000" value="200" />
+            <div class="chips-wrap" id="kbChips">
+              <button type="button" class="chip" data-kb="100">100 KB</button>
+              <button type="button" class="chip" data-kb="150">150 KB</button>
+              <button type="button" class="chip active" data-kb="200">200 KB</button>
+              <button type="button" class="chip" data-kb="300">300 KB</button>
+              <button type="button" class="chip" data-kb="500">500 KB</button>
+              <button type="button" class="chip" data-kb="1024">1 MB</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- कलर व रेज़ॉल्यूशन -->
+        <div class="row-2" style="margin-top:10px;">
+          <div class="field" style="margin:0;">
+            <label for="selColor">रंग मोड</label>
+            <select id="selColor">
+              <option value="color" selected>रंगीन (Original)</option>
+              <option value="gray">ग्रेस्केल B&W (कम KB, तेज़)</option>
+              <option value="clean_bw">क्लीन स्कैन B&W (साफ़ अक्षर)</option>
+            </select>
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="selDpi">प्रारंभिक स्पष्टता</label>
+            <select id="selDpi">
+              <option value="1.5">स्टैंडर्ड (1.5x)</option>
+              <option value="2.0" selected>हाई क्लैरिटी (2.0x)</option>
+              <option value="2.5">अल्ट्रा HD (2.5x)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- आउटपुट नाम और मुख्य बटन -->
+      <div class="section-box">
+        <div class="field">
+          <label for="inOutName">नई PDF फ़ाइल का नाम</label>
+          <input type="text" id="inOutName" value="Unlocked_Document" />
+        </div>
+
+        <button type="button" id="btnProcess" class="btn btn-success" style="width:100%; padding:11px; font-size:0.93rem;" disabled>
+          ⚡ PDF अनलॉक और तैयार करें
+        </button>
+
+        <div id="progressWrap" class="progress-wrap hidden">
+          <div class="progress-track">
+            <div id="progressFill" class="progress-fill"></div>
+          </div>
+          <div id="progressText" class="progress-text">0%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== दायाँ पैनल: स्टेटस व पेज चयन ==================== -->
+    <div class="card">
+      <div class="stats-bar">
+        <div class="stat-card">
+          <div class="stat-label">मूल फ़ाइल साइज</div>
+          <div class="stat-val" id="statOrigKB">-- KB</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">कुल / चुने गए पेज</div>
+          <div class="stat-val blue" id="statPages">0 / 0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">नई अनलॉक्ड PDF</div>
+          <div class="stat-val green" id="statNewKB">-- KB</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">साइज में बचत</div>
+          <div class="stat-val green" id="statSaved">--</div>
+        </div>
+      </div>
+
+      <!-- तैयार PDF डाउनलोड बैनर -->
+      <div id="resultBanner" class="result-banner hidden">
+        <div class="result-info">
+          <strong id="resHeadline">✅ अनलॉक्ड व कंप्रेस्ड PDF तैयार है!</strong>
+          <span id="resDetails">कोई पासवर्ड नहीं • पोर्टल अपलोड हेतु तैयार</span>
+        </div>
+        <div class="result-actions">
+          <button type="button" class="btn btn-success" id="btnDownloadFinal">📥 PDF डाउनलोड करें</button>
+          <button type="button" class="btn btn-dark" id="btnPrintFinal">🖨️ सीधा प्रिंट</button>
+        </div>
+      </div>
+
+      <!-- पेज चयन पट्टी -->
+      <div id="thumbsHeader" class="thumbs-header hidden">
+        <span style="font-size:0.82rem; font-weight:800; color:#334155;">📑 शामिल करने वाले पेज (क्लिक कर चुनें / हटाएँ)</span>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" onclick="selectAllPages(true)">☑️ सभी चुनें</button>
+          <button type="button" class="btn btn-sm" onclick="selectFirstPageOnly()">1️⃣ केवल पेज 1</button>
+          <button type="button" class="btn btn-sm btn-danger" onclick="resetAll()">✕ नई फ़ाइल</button>
+        </div>
+      </div>
+
+      <!-- खाली अवस्था -->
+      <div id="emptyStage" class="empty-stage">
+        <div style="font-size:3rem;">🔓📉</div>
+        <h3>PDF पासवर्ड हटाएँ और ठीक 100KB / 200KB के नीचे लाएँ</h3>
+        <p>
+          ई-आधार, बैंक स्टेटमेंट या किसी भी लॉक्ड PDF को यहाँ डालें। पासवर्ड एक बार दर्ज करें — यह टूल उसका लॉक हमेशा के लिए हटा देगा और सरकारी पोर्टल के लिए ठीक 100 KB या 200 KB के अंदर नई PDF बना देगा।
+        </p>
+        <button type="button" class="btn btn-primary" style="padding:10px 20px;" onclick="document.getElementById('fileInput').click()">
+          📂 PDF फ़ाइल चुनें
+        </button>
+      </div>
+
+      <!-- थंबनेल्स ग्रिड -->
+      <div id="thumbsGrid" class="thumbs-grid hidden"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    if (typeof pdfjsLib !== "undefined") {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    // ---------- मास्टर कॉन्फ़िग (PDF फ़ुटर ब्रांडिंग हुक हेतु) ----------
+    let suiteConfig = { brand: { logoDataUrl: "" }, pdfFooterBranding: { enabled: false } };
+    function syncSuiteCfg(cfg) {
+      if (!cfg) return;
+      suiteConfig = cfg;
+      document.getElementById("footerBrandPill").classList.toggle("hidden", !Boolean(cfg.pdfFooterBranding?.enabled));
+    }
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "BRODUCATE_CONFIG_SYNC" && e.data.config) syncSuiteCfg(e.data.config);
+    });
+    try {
+      if (window.parent && window.parent.BRODUCATE_SUITE) syncSuiteCfg(window.parent.BRODUCATE_SUITE.getConfig());
+    } catch (_) {}
+    window.parent?.postMessage({ type: "BRODUCATE_REQUEST_CONFIG" }, "*");
+
+    // ---------- स्टेट ----------
+    let originalBytes = null; // Uint8Array (हमेशा .slice() से उपयोग करें ताकि Worker detach न करे)
+    let originalFileName = "Document.pdf";
+    let originalSizeBytes = 0;
+    let wasPasswordProtected = false;
+    let pdfDoc = null;
+    let pageItems = []; // [{ pageNum, selected }]
+    let workMode = "compress"; // "compress" | "unlock_hd"
+    let generatedBlob = null;
+    let generatedFileName = "Unlocked_Document.pdf";
+
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("fileInput");
+    const pwdBox = document.getElementById("pwdBox");
+    const pdfPwdInput = document.getElementById("pdfPwdInput");
+    const pwdError = document.getElementById("pwdError");
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._tm);
+      t._tm = setTimeout(() => t.classList.remove("show"), 2800);
+    }
+
+    function formatKB(bytes) {
+      const kb = bytes / 1024;
+      return kb >= 1024 ? `${(kb / 1024).toFixed(2)} MB (${Math.round(kb)} KB)` : `${kb.toFixed(1)} KB`;
+    }
+
+    function updateProgress(pct, txt) {
+      document.getElementById("progressWrap").classList.remove("hidden");
+      document.getElementById("progressFill").style.width = pct + "%";
+      document.getElementById("progressText").textContent = txt;
+    }
+
+    // ---------- फ़ाइल लोड व पासवर्ड डिटेक्शन ----------
+    dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files[0]) handlePdfFile(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener("change", (e) => {
+      if (e.target.files[0]) handlePdfFile(e.target.files[0]);
+      fileInput.value = "";
+    });
+
+    async function handlePdfFile(file) {
+      if (!file.name.toLowerCase().endsWith(".pdf") && file.type !== "application/pdf") {
+        showToast("❌ कृपया केवल PDF फ़ाइल चुनें!");
+        return;
+      }
+
+      const buf = await file.arrayBuffer();
+      originalBytes = new Uint8Array(buf);
+      originalFileName = file.name;
+      originalSizeBytes = file.size;
+      wasPasswordProtected = false;
+      generatedBlob = null;
+
+      document.getElementById("statOrigKB").textContent = `${Math.round(file.size / 1024)} KB`;
+      document.getElementById("statNewKB").textContent = "-- KB";
+      document.getElementById("statSaved").textContent = "--";
+      document.getElementById("resultBanner").classList.add("hidden");
+      document.getElementById("progressWrap").classList.add("hidden");
+
+      const cleanBase = file.name.replace(/\.pdf$/i, "").replace(/[\\/:*?"<>|]/g, "_");
+      document.getElementById("inOutName").value = `${cleanBase}_unlocked`;
+
+      await openPdfWithPassword("");
+    }
+
+    async function openPdfWithPassword(password) {
+      if (!originalBytes) return;
+      pwdError.classList.add("hidden");
+
+      try {
+        const loadingTask = pdfjsLib.getDocument({
+          data: originalBytes.slice(),
+          password: password || undefined
+        });
+
+        pdfDoc = await loadingTask.promise;
+        pwdBox.classList.add("hidden");
+        pdfPwdInput.value = "";
+
+        const pill = document.getElementById("lockStatePill");
+        if (wasPasswordProtected) {
+          pill.className = "pill pill-green";
+          pill.textContent = "🔓 पासवर्ड अनलॉक हुआ";
+          showToast("✅ PDF अनलॉक हो गई! अब नई बिना-पासवर्ड PDF तैयार करें।");
+        } else {
+          pill.className = "pill pill-blue";
+          pill.textContent = "📄 PDF लोड हुई";
+          showToast("✅ PDF लोड हो गई!");
+        }
+
+        await buildPageThumbnails();
+        document.getElementById("btnProcess").disabled = false;
+      } catch (err) {
+        if (err && err.name === "PasswordException") {
+          wasPasswordProtected = true;
+          pwdBox.classList.remove("hidden");
+          const pill = document.getElementById("lockStatePill");
+          pill.className = "pill pill-amber";
+          pill.textContent = "🔒 पासवर्ड लॉक्ड";
+
+          if (err.code === pdfjsLib.PasswordResponses.INCORRECT_PASSWORD) {
+            pwdError.classList.remove("hidden");
+          }
+          setTimeout(() => pdfPwdInput.focus(), 60);
+        } else {
+          console.error(err);
+          showToast("❌ PDF पढ़ने में समस्या: " + (err?.message || "अमान्य फ़ाइल"));
+        }
+      }
+    }
+
+    document.getElementById("unlockPwdBtn").addEventListener("click", () => {
+      const p = pdfPwdInput.value;
+      if (!p) { showToast("कृपया पासवर्ड दर्ज करें!"); return; }
+      openPdfWithPassword(p);
+    });
+
+    pdfPwdInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") document.getElementById("unlockPwdBtn").click();
+    });
+
+    document.getElementById("togglePwdVis").addEventListener("click", () => {
+      pdfPwdInput.type = pdfPwdInput.type === "password" ? "text" : "password";
+    });
+
+    // ---------- पेज थंबनेल रेंडरिंग ----------
+    async function buildPageThumbnails() {
+      const grid = document.getElementById("thumbsGrid");
+      grid.innerHTML = "";
+      pageItems = [];
+
+      document.getElementById("emptyStage").classList.add("hidden");
+      document.getElementById("thumbsHeader").classList.remove("hidden");
+      grid.classList.remove("hidden");
+
+      const total = pdfDoc.numPages;
+      for (let p = 1; p <= total; p++) {
+        const item = { pageNum: p, selected: true };
+        pageItems.push(item);
+
+        const card = document.createElement("div");
+        card.className = "thumb-card";
+        card.dataset.p = p;
+
+        const cv = document.createElement("canvas");
+        const foot = document.createElement("div");
+        foot.className = "thumb-foot";
+        foot.innerHTML = `<span>पेज #${p}</span><span class="chk-mark">☑️ शामिल</span>`;
+
+        card.appendChild(cv);
+        card.appendChild(foot);
+        card.addEventListener("click", () => {
+          item.selected = !item.selected;
+          card.classList.toggle("deselected", !item.selected);
+          foot.querySelector(".chk-mark").textContent = item.selected ? "☑️ शामिल" : "⬜ हटाया";
+          updateSelectedCount();
+        });
+
+        grid.appendChild(card);
+
+        // हल्का थंबनेल रेंडर
+        const page = await pdfDoc.getPage(p);
+        const vp0 = page.getViewport({ scale: 1 });
+        const sc = Math.min(0.6, 220 / Math.max(1, vp0.width));
+        const vp = page.getViewport({ scale: sc });
+        cv.width = Math.round(vp.width);
+        cv.height = Math.round(vp.height);
+        await page.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
+      }
+
+      updateSelectedCount();
+    }
+
+    function updateSelectedCount() {
+      const selCount = pageItems.filter((x) => x.selected).length;
+      document.getElementById("statPages").textContent = `${selCount} / ${pageItems.length}`;
+      document.getElementById("btnProcess").disabled = selCount === 0 || !pdfDoc;
+    }
+
+    function selectAllPages(val) {
+      pageItems.forEach((it) => { it.selected = val; });
+      document.querySelectorAll(".thumb-card").forEach((c) => {
+        c.classList.toggle("deselected", !val);
+        c.querySelector(".chk-mark").textContent = val ? "☑️ शामिल" : "⬜ हटाया";
+      });
+      updateSelectedCount();
+    }
+
+    function selectFirstPageOnly() {
+      pageItems.forEach((it, idx) => { it.selected = idx === 0; });
+      document.querySelectorAll(".thumb-card").forEach((c, idx) => {
+        const on = idx === 0;
+        c.classList.toggle("deselected", !on);
+        c.querySelector(".chk-mark").textContent = on ? "☑️ शामिल" : "⬜ हटाया";
+      });
+      updateSelectedCount();
+    }
+
+    function resetAll() {
+      originalBytes = null;
+      pdfDoc = null;
+      pageItems = [];
+      generatedBlob = null;
+      pwdBox.classList.add("hidden");
+      document.getElementById("thumbsGrid").classList.add("hidden");
+      document.getElementById("thumbsHeader").classList.add("hidden");
+      document.getElementById("resultBanner").classList.add("hidden");
+      document.getElementById("progressWrap").classList.add("hidden");
+      document.getElementById("emptyStage").classList.remove("hidden");
+      document.getElementById("btnProcess").disabled = true;
+      document.getElementById("statOrigKB").textContent = "-- KB";
+      document.getElementById("statPages").textContent = "0 / 0";
+      document.getElementById("statNewKB").textContent = "-- KB";
+      document.getElementById("statSaved").textContent = "--";
+      document.getElementById("lockStatePill").className = "pill pill-blue";
+      document.getElementById("lockStatePill").textContent = "फ़ाइल चुनें";
+    }
+
+    // ---------- मोड व KB चिप्स ----------
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        workMode = btn.dataset.mode;
+        document.getElementById("kbConfigWrap").classList.toggle("hidden", workMode !== "compress");
+        document.getElementById("btnProcess").textContent =
+          workMode === "compress"
+            ? "⚡ अनलॉक + फिक्स KB PDF बनाएँ"
+            : "🔓 केवल बिना-पासवर्ड HD PDF बनाएँ";
+      });
+    });
+
+    document.querySelectorAll("#kbChips .chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#kbChips .chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        document.getElementById("inTargetKB").value = chip.dataset.kb;
+      });
+    });
+
+    document.getElementById("inTargetKB").addEventListener("input", (e) => {
+      document.querySelectorAll("#kbChips .chip").forEach((c) => {
+        c.classList.toggle("active", c.dataset.kb === e.target.value);
+      });
+    });
+
+    // ---------- कलर प्रोसेसिंग व स्केलिंग हेल्पर्स ----------
+    function applyColorTransform(canvas, mode) {
+      if (mode === "color") return canvas;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      const imgD = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const d = imgD.data;
+      for (let i = 0; i < d.length; i += 4) {
+        let g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        if (mode === "clean_bw") {
+          g = (g - 132) * 1.7 + 145;
+          if (g >= 235) g = 255;
+          else if (g < 0) g = 0;
+        }
+        d[i] = d[i + 1] = d[i + 2] = g;
+      }
+      ctx.putImageData(imgD, 0, 0);
+      return canvas;
+    }
+
+    function downscaleCanvas(src, factor) {
+      const c = document.createElement("canvas");
+      c.width = Math.max(140, Math.round(src.width * factor));
+      c.height = Math.max(140, Math.round(src.height * factor));
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(src, 0, 0, c.width, c.height);
+      return c;
+    }
+
+    // डैशबोर्ड PDF फ़ुटर ब्रांडिंग स्टैम्प (केवल ON होने पर)
+    async function createPdfFooterStamp() {
+      const fb = suiteConfig?.pdfFooterBranding;
+      if (!fb || !fb.enabled) return null;
+      const logoSrc = fb.logoDataUrl || suiteConfig?.brand?.logoDataUrl || "";
+      const brandText = (fb.brandText || "Broducate").trim();
+      const siteText = (fb.siteText || "apps.broducate.com").trim();
+      let logoImg = null;
+      if (logoSrc) {
+        logoImg = await new Promise((r) => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = logoSrc; });
+      }
+      const c = document.createElement("canvas");
+      c.width = 960; c.height = 54;
+      const ctx = c.getContext("2d");
+      ctx.globalAlpha = Math.min(1, Math.max(0.2, Number(fb.opacity) || 0.85));
+      ctx.fillStyle = "rgba(255,255,255,0.9)";
+      ctx.fillRect(0, 4, 960, 46);
+      ctx.font = "700 22px 'Segoe UI', Arial, sans-serif";
+      const sep = brandText && siteText ? "  •  " : "";
+      const bw = brandText ? ctx.measureText(brandText).width : 0;
+      const sw = sep ? ctx.measureText(sep).width : 0;
+      const siteW = siteText ? ctx.measureText(siteText).width : 0;
+      const lh = 30;
+      const lw = logoImg ? Math.min(110, (logoImg.width / Math.max(1, logoImg.height)) * lh) : 0;
+      const gap = logoImg ? 12 : 0;
+      let cx = (960 - (lw + gap + bw + sw + siteW)) / 2;
+      if (logoImg) { ctx.drawImage(logoImg, cx, 14, lw, lh); cx += lw + gap; }
+      ctx.textBaseline = "middle";
+      if (brandText) { ctx.fillStyle = "#0f172a"; ctx.fillText(brandText, cx, 30); cx += bw; }
+      if (sep) { ctx.fillStyle = "#94a3b8"; ctx.fillText(sep, cx, 30); cx += sw; }
+      if (siteText) { ctx.fillStyle = "#2563eb"; ctx.fillText(siteText, cx, 30); }
+      return { dataUrl: c.toDataURL("image/png"), ratio: 960 / 54, fontSizePt: Number(fb.fontSizePt) || 8 };
+    }
+
+    function buildPdfBytes(renderedPages, jpegQuality, scaleFactor, footerStamp) {
+      const { jsPDF } = window.jspdf;
+      let doc = null;
+      renderedPages.forEach((pg) => {
+        const cv = scaleFactor < 0.99 ? downscaleCanvas(pg.canvas, scaleFactor) : pg.canvas;
+        const dataUrl = cv.toDataURL("image/jpeg", jpegQuality);
+        const orient = pg.ptW > pg.ptH ? "l" : "p";
+        if (!doc) doc = new jsPDF({ orientation: orient, unit: "pt", format: [pg.ptW, pg.ptH], compress: true });
+        else doc.addPage([pg.ptW, pg.ptH], orient);
+        doc.addImage(dataUrl, "JPEG", 0, 0, pg.ptW, pg.ptH, undefined, "FAST");
+
+        if (footerStamp && footerStamp.dataUrl) {
+          const stampH = Math.max(12, Math.min(24, footerStamp.fontSizePt * 2.0));
+          const stampW = Math.min(pg.ptW - 20, stampH * footerStamp.ratio);
+          doc.addImage(footerStamp.dataUrl, "PNG", (pg.ptW - stampW) / 2, pg.ptH - stampH - 4, stampW, stampH, "broducate_ftr", "FAST");
+        }
+      });
+      return doc.output("arraybuffer");
+    }
+
+    // ---------- मुख्य प्रोसेसिंग बटन (Unlock + Exact KB Compression) ----------
+    document.getElementById("btnProcess").addEventListener("click", async () => {
+      if (!pdfDoc) return;
+      const selected = pageItems.filter((x) => x.selected);
+      if (!selected.length) { showToast("कृपया कम से कम एक पेज चुनें!"); return; }
+
+      const btn = document.getElementById("btnProcess");
+      btn.disabled = true;
+      document.getElementById("resultBanner").classList.add("hidden");
+
+      try {
+        const colorMode = document.getElementById("selColor").value;
+        const baseScale = parseFloat(document.getElementById("selDpi").value) || 2.0;
+        const renderedPages = [];
+
+        for (let i = 0; i < selected.length; i++) {
+          const pNum = selected[i].pageNum;
+          updateProgress(Math.round(((i + 1) / selected.length) * 55), `पेज रेंडर हो रहा है: ${i + 1} / ${selected.length}`);
+          const page = await pdfDoc.getPage(pNum);
+          const baseVp = page.getViewport({ scale: 1 });
+          const vp = page.getViewport({ scale: baseScale });
+
+          const cv = document.createElement("canvas");
+          cv.width = Math.round(vp.width);
+          cv.height = Math.round(vp.height);
+          const ctx = cv.getContext("2d", { willReadFrequently: true });
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, cv.width, cv.height);
+          await page.render({ canvasContext: ctx, viewport: vp }).promise;
+
+          applyColorTransform(cv, colorMode);
+          renderedPages.push({ canvas: cv, ptW: baseVp.width, ptH: baseVp.height });
+          await new Promise((r) => setTimeout(r, 10));
+        }
+
+        const footerStamp = await createPdfFooterStamp();
+        let finalBytes;
+
+        if (workMode === "unlock_hd") {
+          updateProgress(85, "बिना पासवर्ड की HD PDF बन रही है...");
+          await new Promise((r) => setTimeout(r, 15));
+          finalBytes = buildPdfBytes(renderedPages, 0.92, 1.0, footerStamp);
+        } else {
+          const targetKB = Math.max(20, parseFloat(document.getElementById("inTargetKB").value) || 200);
+          const targetBytes = targetKB * 1024;
+          updateProgress(70, `ठीक ${targetKB} KB के नीचे ऑप्टिमाइज़ हो रहा है...`);
+          await new Promise((r) => setTimeout(r, 15));
+
+          const scaleSteps = [1.0, 0.82, 0.66, 0.52, 0.40, 0.30, 0.22];
+          let bestOverall = null;
+
+          for (let sIdx = 0; sIdx < scaleSteps.length; sIdx++) {
+            const sc = scaleSteps[sIdx];
+            updateProgress(70 + Math.round(((sIdx + 1) / scaleSteps.length) * 25), `KB ट्यूनिंग चरण ${sIdx + 1}/${scaleSteps.length}...`);
+            await new Promise((r) => setTimeout(r, 8));
+
+            let lo = 0.08, hi = 0.94;
+            let bestUnder = null;
+
+            for (let iter = 0; iter < 6; iter++) {
+              const mid = (lo + hi) / 2;
+              const bytes = buildPdfBytes(renderedPages, mid, sc, footerStamp);
+              if (!bestOverall || bytes.byteLength < bestOverall.byteLength) {
+                bestOverall = bytes;
+              }
+              if (bytes.byteLength <= targetBytes) {
+                bestUnder = bytes;
+                lo = mid;
+              } else {
+                hi = mid;
+              }
+            }
+
+            if (bestUnder) {
+              bestOverall = bestUnder;
+              break;
+            }
+          }
+          finalBytes = bestOverall;
+        }
+
+        generatedBlob = new Blob([finalBytes], { type: "application/pdf" });
+        const outBase = (document.getElementById("inOutName").value.trim() || "Unlocked_Document").replace(/[\\/:*?"<>|]/g, "_");
+        const finalKB = generatedBlob.size / 1024;
+        generatedFileName = `${outBase}_${Math.round(finalKB)}KB.pdf`;
+
+        // आँकड़े अपडेट
+        document.getElementById("statNewKB").textContent = `${finalKB.toFixed(1)} KB`;
+        const diffPct = originalSizeBytes > 0 ? Math.round((1 - generatedBlob.size / originalSizeBytes) * 100) : 0;
+        document.getElementById("statSaved").textContent = diffPct > 0 ? `${diffPct}% कम` : "अनलॉक्ड";
+
+        document.getElementById("resHeadline").textContent =
+          wasPasswordProtected
+            ? `✅ पासवर्ड हमेशा के लिए हटा! नई PDF: ${finalKB.toFixed(1)} KB`
+            : `✅ PDF तैयार है! नया साइज: ${finalKB.toFixed(1)} KB`;
+
+        document.getElementById("resDetails").textContent =
+          `${selected.length} पेज शामिल • बिना पासवर्ड • ${formatKB(generatedBlob.size)}`;
+
+        document.getElementById("resultBanner").classList.remove("hidden");
+        updateProgress(100, `✅ पूर्ण! (${finalKB.toFixed(1)} KB)`);
+        showToast(`✅ PDF तैयार है (${finalKB.toFixed(1)} KB)`);
+      } catch (err) {
+        console.error(err);
+        updateProgress(0, "❌ प्रोसेसिंग में त्रुटि आई। कृपया 'स्टैंडर्ड 1.5x' पर प्रयास करें।");
+        showToast("❌ त्रुटि: " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // ---------- डाउनलोड व सीधा प्रिंट ----------
+    document.getElementById("btnDownloadFinal").addEventListener("click", () => {
+      if (!generatedBlob) return;
+      const url = URL.createObjectURL(generatedBlob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = generatedFileName;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      showToast("📥 अनलॉक्ड PDF डाउनलोड हो रही है!");
+    });
+
+    document.getElementById("btnPrintFinal").addEventListener("click", () => {
+      if (!generatedBlob) return;
+      const url = URL.createObjectURL(generatedBlob);
+      const w = window.open(url, "_blank");
+      if (!w) {
+        showToast("कृपया प्रिंट के लिए पॉप-अप Allow करें!");
+        return;
+      }
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    });
+  </script>
+</body>
+</html>

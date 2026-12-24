@@ -1,0 +1,652 @@
+:root {
+  --hdr-bg: #0f172a;
+  --hdr-surface: #1e293b;
+  --nav-bg: #ffffff;
+  --page-bg: #f1f5f9;
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --accent: #f59e0b;
+  --success: #10b981;
+  --danger: #ef4444;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --border: #cbd5e1;
+  --hdr-h: 62px;
+  --nav-h: 48px;
+  --ftr-h: 36px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans Devanagari', sans-serif;
+  background: var(--page-bg);
+  color: var(--text);
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==================== 1. मास्टर हेडर ==================== */
+.master-header {
+  height: var(--hdr-h);
+  background: linear-gradient(90deg, #0b1220 0%, #0f172a 50%, #132038 100%);
+  color: #ffffff;
+  padding: 0 14px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 2px solid #1e3a8a;
+  flex-shrink: 0;
+  z-index: 40;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.brand-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.brand-logo-img {
+  height: 40px;
+  max-width: 150px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.brand-text-wrap {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+
+.brand-title {
+  font-size: 1.55rem;
+  font-weight: 900;
+  letter-spacing: -0.6px;
+}
+
+.brand-prefix {
+  color: #ffffff;
+}
+
+.brand-suffix {
+  color: #3b82f6;
+}
+
+.brand-sub {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #94a3b8;
+  letter-spacing: 0.3px;
+  margin-top: 2px;
+}
+
+/* मध्य टैगलाइन */
+.header-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+}
+
+.tagline-pill {
+  background: rgba(59, 130, 246, 0.14);
+  border: 1px solid rgba(96, 165, 250, 0.38);
+  padding: 6px 18px;
+  border-radius: 999px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #fef08a;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+}
+
+.tagline-spark {
+  color: #60a5fa;
+  font-size: 0.8rem;
+}
+
+/* दायाँ भाग + गोल पासपोर्ट फोटो */
+.header-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.hdr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+
+.hdr-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  transform: translateY(-1px);
+}
+
+.hdr-btn-icon {
+  width: 34px;
+  padding: 0;
+  font-size: 0.95rem;
+}
+
+.hdr-btn-pwa {
+  background: linear-gradient(135deg, #10b981, #059669);
+  border-color: #34d399;
+  color: #ffffff;
+}
+
+.hdr-btn-pwa:hover {
+  filter: brightness(1.08);
+}
+
+.hdr-btn-admin {
+  background: rgba(59, 130, 246, 0.22);
+  border-color: rgba(96, 165, 250, 0.5);
+}
+
+.hdr-btn-danger {
+  background: #dc2626;
+  border-color: #ef4444;
+  color: #ffffff;
+}
+
+.owner-photo-ring {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  padding: 2px;
+  background: linear-gradient(135deg, #3b82f6, #facc15);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+  flex-shrink: 0;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.owner-photo-ring img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  background: #1e293b;
+}
+
+/* ==================== 2. 12-टूल एकीकृत नेविगेशन बार ==================== */
+.tools-navbar {
+  height: var(--nav-h);
+  background: var(--nav-bg);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+  gap: 4px;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+  z-index: 30;
+}
+
+.nav-scroll-arrow {
+  width: 26px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  color: #334155;
+  font-size: 1.15rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: 0.15s;
+}
+
+.nav-scroll-arrow:hover {
+  background: #e2e8f0;
+  color: var(--primary);
+}
+
+.tools-nav-track {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  padding: 4px 2px;
+}
+
+.tools-nav-track::-webkit-scrollbar {
+  display: none;
+}
+
+.tool-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1.5px solid #e2e8f0;
+  background: #f8fafc;
+  color: #1e293b;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.16s ease;
+}
+
+.tool-nav-btn:hover {
+  border-color: #93c5fd;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.tool-nav-btn.active {
+  background: var(--primary);
+  border-color: var(--primary-dark);
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.32);
+}
+
+/* तीसरे बटन (इनकम टैक्स) के लिए विशेष आकर्षक हाइलाइट */
+.tool-nav-btn.promo-tax {
+  border-color: #fbbf24;
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.tool-nav-btn.promo-tax:hover {
+  background: #fef3c7;
+  border-color: #f59e0b;
+}
+
+.tool-nav-btn.promo-tax.active {
+  background: linear-gradient(135deg, #d97706, #b45309);
+  border-color: #92400e;
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(217, 119, 6, 0.35);
+}
+
+.tool-nav-num {
+  font-size: 0.68rem;
+  opacity: 0.72;
+  font-weight: 800;
+}
+
+/* ==================== 3. वर्कस्पेस और Keep-Alive Iframes ==================== */
+.workspace-main {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+  background: var(--page-bg);
+  overflow: hidden;
+}
+
+.iframe-stack {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.tool-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: #f1f5f9;
+  display: none;
+}
+
+.tool-frame.active {
+  display: block;
+}
+
+/* लोडर */
+.tool-loader {
+  position: absolute;
+  inset: 0;
+  background: rgba(241, 245, 249, 0.85);
+  backdrop-filter: blur(2px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  z-index: 20;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.loader-spinner {
+  width: 34px;
+  height: 34px;
+  border: 4px solid #cbd5e1;
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* प्लेसहोल्डर (जब तक आगे के भाग की फाइल नहीं बनती) */
+.tool-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 15;
+  background: var(--page-bg);
+}
+
+.placeholder-card {
+  background: #ffffff;
+  border: 2px dashed #cbd5e1;
+  border-radius: 16px;
+  padding: 36px 28px;
+  max-width: 460px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+}
+
+.placeholder-icon {
+  font-size: 3rem;
+  margin-bottom: 10px;
+}
+
+.placeholder-card h2 {
+  font-size: 1.2rem;
+  margin-bottom: 8px;
+  color: #0f172a;
+}
+
+.placeholder-card p {
+  font-size: 0.9rem;
+  color: #475569;
+  line-height: 1.5;
+  margin-bottom: 14px;
+}
+
+.placeholder-meta {
+  font-size: 0.78rem;
+  color: #64748b;
+  background: #f8fafc;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+}
+
+/* ==================== 4. सबसे नीचे विज्ञापन फ़ुटर ==================== */
+.master-footer {
+  min-height: var(--ftr-h);
+  background: #0f172a;
+  color: #f8fafc;
+  border-top: 2px solid #2563eb;
+  padding: 5px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+  z-index: 35;
+}
+
+.footer-ad-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ad-badge {
+  background: #f59e0b;
+  color: #0f172a;
+  font-size: 0.68rem;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.footer-ad-text {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #fde68a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.footer-quick-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.footer-chip {
+  text-decoration: none;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 3px 10px;
+  border-radius: 999px;
+  transition: 0.15s;
+}
+
+.footer-chip:hover {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.footer-chip-call {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #6ee7b7;
+}
+
+/* ==================== 5. डेवलपर डैशबोर्ड मॉडल ==================== */
+.dashboard-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.dashboard-modal-shell {
+  width: min(1100px, 100%);
+  height: min(90vh, 760px);
+  background: #ffffff;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+  border: 1px solid #334155;
+}
+
+.dashboard-modal-bar {
+  background: #0f172a;
+  color: #ffffff;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dashboard-modal-title {
+  font-size: 0.94rem;
+  font-weight: 800;
+}
+
+.dashboard-iframe {
+  flex: 1;
+  width: 100%;
+  border: none;
+  background: #f8fafc;
+}
+
+/* ==================== 6. टोस्ट ==================== */
+.master-toast {
+  position: fixed;
+  bottom: 48px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  background: #0f172a;
+  color: #ffffff;
+  border: 1px solid #3b82f6;
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.25s ease;
+  z-index: 120;
+  white-space: nowrap;
+  max-width: 92vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.master-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ==================== 7. मोबाइल एवं टैबलेट रिस्पॉन्सिव ==================== */
+@media (max-width: 960px) {
+  .master-header {
+    height: auto;
+    padding: 8px 10px;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    gap: 6px;
+  }
+
+  .header-left {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .header-right {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .header-center {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .tagline-pill {
+    width: 100%;
+    justify-content: center;
+    font-size: 0.84rem;
+    padding: 4px 12px;
+  }
+
+  .hide-sm {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .brand-title {
+    font-size: 1.28rem;
+  }
+  .brand-sub {
+    display: none;
+  }
+  .owner-photo-ring {
+    width: 38px;
+    height: 38px;
+  }
+  .hdr-btn-label {
+    display: none;
+  }
+  .hide-xs {
+    display: none;
+  }
+  .nav-scroll-arrow {
+    display: none;
+  }
+  .master-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 6px 10px;
+  }
+  .footer-ad-wrap {
+    width: 100%;
+  }
+  .footer-ad-text {
+    font-size: 0.76rem;
+    white-space: normal;
+  }
+  .footer-quick-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

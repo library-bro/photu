@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>सरकारी फॉर्म Photo + Sign + Date रिसाइज़र | Broducate</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --dark: #0f172a;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+
+    .layout {
+      max-width: 1560px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 440px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    .title-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 11px;
+      margin-bottom: 12px;
+      border-bottom: 1.5px solid #e2e8f0;
+    }
+
+    .title-bar h2 { font-size: 1.02rem; font-weight: 800; }
+
+    .pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .pill-blue { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .pill-green { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .pill-red { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .pill-amber { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+
+    /* मोड स्विचर (फोटो / सिग्नेचर) */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 11px;
+      margin-bottom: 12px;
+    }
+
+    .mode-tab {
+      padding: 9px 10px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: #475569;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.16s;
+    }
+
+    .mode-tab.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
+    }
+
+    /* अपलोड बॉक्स */
+    .dropzone {
+      border: 2px dashed var(--primary);
+      background: #eff6ff;
+      border-radius: 11px;
+      padding: 13px 12px;
+      text-align: center;
+      cursor: pointer;
+      display: block;
+      margin-bottom: 12px;
+      transition: 0.16s;
+    }
+
+    .dropzone.dragover { background: #dbeafe; }
+    .dropzone input { display: none; }
+    .dropzone strong { display: block; font-size: 0.86rem; color: #1e3a8a; }
+    .dropzone small { font-size: 0.73rem; color: var(--muted); }
+
+    .section-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 11px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .section-head {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #1e293b;
+      margin-bottom: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .field { margin-bottom: 9px; }
+    .field:last-child { margin-bottom: 0; }
+
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-family: inherit;
+      background: #ffffff;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus, select:focus { border-color: var(--primary); }
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .inline-input-btn {
+      display: flex;
+      gap: 6px;
+    }
+
+    .check-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #1e293b;
+      cursor: pointer;
+    }
+
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 7px;
+    }
+
+    .chip {
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: #334155;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.14s;
+    }
+
+    .chip:hover, .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) { filter: brightness(0.96); transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
+    .btn-dark { background: var(--dark); border-color: var(--dark); color: #fff; }
+    .btn-sm { padding: 5px 9px; font-size: 0.75rem; }
+
+    /* दायाँ प्रीव्यू व KB कंट्रोल पैनल */
+    .preview-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .stage-wrap {
+      background: repeating-conic-gradient(#e2e8f0 0% 25%, #f1f5f9 0% 50%) 50% / 18px 18px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 18px;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    #workCanvas {
+      background: #ffffff;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.2);
+      border: 2px solid #2563eb;
+      max-width: 100%;
+      max-height: 410px;
+      width: auto;
+      height: auto;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #workCanvas:active { cursor: grabbing; }
+
+    .canvas-mini-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* लाइव साइज व KB स्टेटस कार्ड */
+    .kb-panel {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 10px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .stat-val {
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .stat-val.ok { color: #059669; }
+    .stat-val.warn { color: #dc2626; }
+
+    .download-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s;
+      z-index: 90;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 1024px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      body { padding: 8px; }
+      .card { padding: 12px; }
+      .stats-strip { grid-template-columns: 1fr; }
+      .row-2, .row-3, .download-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="layout">
+    <!-- ==================== बायाँ पैनल: प्रीसेट, नाम-तारीख व सेटिंग्स ==================== -->
+    <div class="card">
+      <div class="title-bar">
+        <h2>📝 सरकारी फॉर्म रिसाइज़र</h2>
+        <span class="pill pill-blue">Photo + Sign + DOP</span>
+      </div>
+
+      <!-- फोटो बनाम सिग्नेचर मोड -->
+      <div class="mode-switch">
+        <button type="button" class="mode-tab active" id="tabPhoto" onclick="switchMode('photo')">📸 पासपोर्ट फोटो मोड</button>
+        <button type="button" class="mode-tab" id="tabSign" onclick="switchMode('sign')">✍️ सिग्नेचर मोड</button>
+      </div>
+
+      <!-- अपलोड -->
+      <label class="dropzone" id="dropzone">
+        <input type="file" id="fileInput" accept="image/*" />
+        <strong id="dropTitle">📷 फोटो चुनें / ड्रॉप करें (या Ctrl + V पेस्ट करें)</strong>
+        <small>JPG, PNG, WebP — 100% ब्राउज़र में तुरंत तैयार</small>
+      </label>
+
+      <!-- परीक्षा प्रीसेट -->
+      <div class="section-box">
+        <div class="section-head">
+          <span>🏛️ परीक्षा / पोर्टल प्रीसेट चुनें</span>
+          <span class="pill pill-amber" id="presetRuleBadge">20 – 50 KB</span>
+        </div>
+
+        <div class="field">
+          <select id="selPreset" onchange="applySelectedPreset()"></select>
+        </div>
+
+        <div class="row-3">
+          <div class="field" style="margin:0;">
+            <label>चौड़ाई (px)</label>
+            <input type="number" id="inWidth" min="60" max="2000" value="350" />
+          </div>
+          <div class="field" style="margin:0;">
+            <label>ऊँचाई (px)</label>
+            <input type="number" id="inHeight" min="40" max="2000" value="450" />
+          </div>
+          <div class="field" style="margin:0;">
+            <label>बॉर्डर</label>
+            <select id="selBorder">
+              <option value="none" selected>बिना बॉर्डर</option>
+              <option value="thin">पतला काला</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- केवल फोटो मोड: नाम व तारीख (Name & DOP) पट्टी -->
+      <div class="section-box" id="photoNameBox">
+        <div class="section-head">
+          <label class="check-row">
+            <input type="checkbox" id="chkShowStrip" checked />
+            <span>🏷️ फोटो के नीचे सफेद पट्टी पर नाम व तारीख</span>
+          </label>
+        </div>
+
+        <div id="stripFields">
+          <div class="field">
+            <label>
+              <span>अभ्यर्थी का नाम (Name)</span>
+              <label class="check-row" style="font-size:0.72rem; font-weight:700;">
+                <input type="checkbox" id="chkUpper" checked /> CAPITAL
+              </label>
+            </label>
+            <input type="text" id="inName" placeholder="उदा. RAHUL SHARMA" />
+          </div>
+
+          <div class="field">
+            <label><span>फोटो की तारीख (Date of Photo / DOP)</span></label>
+            <div class="inline-input-btn">
+              <input type="text" id="inDate" placeholder="उदा. DOP: 24-12-2026" />
+              <button type="button" class="btn btn-sm" onclick="setTodayDate()">📅 आज</button>
+              <button type="button" class="btn btn-sm" onclick="clearNameDate()">✕</button>
+            </div>
+          </div>
+
+          <div class="row-2" style="margin-top:8px;">
+            <div class="field" style="margin:0;">
+              <label><span>पट्टी की ऊँचाई</span><span id="valStripH">19%</span></label>
+              <input type="range" id="slStripH" min="12" max="28" value="19" />
+            </div>
+            <div class="field" style="margin:0;">
+              <label><span>अक्षर आकार</span><span id="valFontS">100%</span></label>
+              <input type="range" id="slFontS" min="70" max="135" value="100" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- केवल सिग्नेचर मोड: ऑटो क्लीन साइन -->
+      <div class="section-box hidden" id="signCleanBox">
+        <div class="section-head">
+          <label class="check-row">
+            <input type="checkbox" id="chkCleanSign" checked />
+            <span>✨ सफेद बैकग्राउंड + गाढ़े हस्ताक्षर (Auto Clean)</span>
+          </label>
+        </div>
+        <div class="row-2">
+          <div class="field" style="margin:0;">
+            <label>स्याही का रंग</label>
+            <select id="selInkColor">
+              <option value="black" selected>गाढ़ा काला (Black Ink)</option>
+              <option value="blue">गहरा नीला (Blue Ink)</option>
+              <option value="orig">ओरिजिनल रंग</option>
+            </select>
+          </div>
+          <div class="field" style="margin:0;">
+            <label><span>साफ़ करने की तीव्रता</span><span id="valSignThresh">62%</span></label>
+            <input type="range" id="slSignThresh" min="25" max="90" value="62" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== दायाँ पैनल: लाइव कैनवास + सटीक KB लिमिटर ==================== -->
+    <div class="card preview-grid">
+      <div class="title-bar" style="margin-bottom:0;">
+        <h2>🖼️ लाइव एडजस्ट और सटीक KB डाउनलोड</h2>
+        <span class="pill pill-green" id="examCheckPill">प्रीव्यू तैयार</span>
+      </div>
+
+      <div class="stage-wrap">
+        <canvas id="workCanvas" width="350" height="450"></canvas>
+        <div class="canvas-mini-bar">
+          <button type="button" class="btn btn-sm" onclick="stepZoom(-0.06)">➖ ज़ूम आउट</button>
+          <button type="button" class="btn btn-sm" onclick="fitImage('cover')">⤢ ऑटो भरें</button>
+          <button type="button" class="btn btn-sm" onclick="fitImage('contain')">⊡ पूरा दिखाएँ</button>
+          <button type="button" class="btn btn-sm" onclick="stepZoom(0.06)">➕ ज़ूम इन</button>
+          <button type="button" class="btn btn-sm" onclick="rotateImg(90)">↻ 90°</button>
+          <button type="button" class="btn btn-sm" onclick="clearLoadedImg()">🗑️ हटाएँ</button>
+        </div>
+        <small style="font-size:0.74rem; color:#475569; text-align:center;">
+          * माउस/उंगली से फोटो को बॉक्स में खिसकाएँ और माउस व्हील से ज़ूम करें।
+        </small>
+      </div>
+
+      <!-- KB कंट्रोलर -->
+      <div class="kb-panel">
+        <div class="stats-strip">
+          <div class="stat-box">
+            <div class="stat-label">आउटपुट पिक्सल</div>
+            <div class="stat-val" id="statDims">350 × 450</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">असली डाउनलोड साइज</div>
+            <div class="stat-val ok" id="statActualKB">-- KB</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">फ़ॉर्म लिमिट (Min–Max)</div>
+            <div class="stat-val" id="statLimit">20 – 50 KB</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>
+            <span>🎯 लक्ष्य अधिकतम KB सीमा (स्लाइडर घुमाएँ):</span>
+            <strong style="color:#2563eb; font-size:0.92rem;"><span id="valTargetKB">45</span> KB के भीतर</strong>
+          </label>
+         <input type="range" id="slTargetKB" min="8" max="300" value="45" />
+          <div class="chips-wrap" id="kbChips">
+            <button type="button" class="chip" data-kb="18">18 KB (Sign)</button>
+            <button type="button" class="chip" data-kb="20">20 KB</button>
+            <button type="button" class="chip active" data-kb="45">45 KB (SSC/पुलिस)</button>
+            <button type="button" class="chip" data-kb="50">50 KB</button>
+            <button type="button" class="chip" data-kb="95">95 KB</button>
+            <button type="button" class="chip" data-kb="100">100 KB</button>
+            <button type="button" class="chip" data-kb="200">200 KB</button>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:10px;">
+          <label class="check-row" style="font-size:0.78rem;">
+            <input type="checkbox" id="chkMinPad" checked />
+            <span>यदि फाइल न्यूनतम KB से कम बने तो सुरक्षित रूप से Min KB पूरा करें</span>
+          </label>
+          <span style="font-size:0.74rem; font-weight:700; color:#64748b;" id="usedQualityTag">क्वालिटी: --%</span>
+        </div>
+
+        <div class="download-row">
+          <button type="button" id="btnDownloadJpg" class="btn btn-success" style="padding:11px; font-size:0.94rem;" onclick="downloadOutput('jpg')" disabled>
+            📥 सटीक KB में JPG डाउनलोड करें
+          </button>
+          <button type="button" id="btnDownloadPng" class="btn btn-primary" style="padding:11px; font-size:0.88rem;" onclick="downloadOutput('png')" disabled>
+            📥 PNG डाउनलोड
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // ---------- सरकारी फॉर्म प्रीसेट सूची ----------
+    const PRESETS = {
+      photo: [
+        { id: "ssc_photo",     name: "SSC (CGL / CHSL / GD / MTS) फोटो — 20 से 50 KB",     w: 350, h: 450, minKB: 20, maxKB: 50,  targetKB: 44, strip: true },
+        { id: "mp_police",     name: "MP पुलिस / MPESB / व्यापम फोटो — 20 से 50 KB",       w: 350, h: 450, minKB: 20, maxKB: 50,  targetKB: 44, strip: true },
+        { id: "bank_ibps",     name: "बैंक (IBPS / SBI / RBI) फोटो — 20 से 50 KB",         w: 200, h: 230, minKB: 20, maxKB: 50,  targetKB: 38, strip: false },
+        { id: "rrb_photo",     name: "रेलवे (RRB / NTPC / Group D) फोटो — 30 से 70 KB",    w: 350, h: 450, minKB: 30, maxKB: 70,  targetKB: 58, strip: false },
+        { id: "pan_photo",     name: "PAN कार्ड (NSDL / UTIITSL) फोटो — 50 KB के भीतर",    w: 213, h: 213, minKB: 10, maxKB: 50,  targetKB: 36, strip: false },
+        { id: "scholar_photo", name: "छात्रवृत्ति / कॉलेज / सामान्य फॉर्म — 100 KB के भीतर", w: 350, h: 450, minKB: 10, maxKB: 100, targetKB: 85, strip: false },
+        { id: "upsc_photo",    name: "UPSC / MPPSC फोटो — 20 से 300 KB",                   w: 550, h: 550, minKB: 20, maxKB: 300, targetKB: 120, strip: true },
+        { id: "custom_photo",  name: "कस्टम साइज़ (अपनी पसंद के पिक्सल)",                  w: 350, h: 450, minKB: 0,  maxKB: 250, targetKB: 50, strip: false }
+      ],
+      sign: [
+        { id: "ssc_sign",      name: "SSC सिग्नेचर — 10 से 20 KB (4×2 cm)",                w: 400, h: 200, minKB: 10, maxKB: 20,  targetKB: 18, strip: false },
+        { id: "bank_sign",     name: "बैंक (IBPS / SBI) सिग्नेचर — 10 से 20 KB",           w: 280, h: 120, minKB: 10, maxKB: 20,  targetKB: 17, strip: false },
+        { id: "mp_sign",       name: "MP पुलिस / MPESB सिग्नेचर — 10 से 40 KB",            w: 400, h: 180, minKB: 10, maxKB: 40,  targetKB: 28, strip: false },
+        { id: "pan_sign",      name: "PAN कार्ड सिग्नेचर — 50 KB के भीतर",                 w: 400, h: 200, minKB: 5,  maxKB: 50,  targetKB: 32, strip: false },
+        { id: "scholar_sign",  name: "छात्रवृत्ति / सामान्य सिग्नेचर — 50 KB के भीतर",      w: 360, h: 150, minKB: 5,  maxKB: 50,  targetKB: 35, strip: false },
+        { id: "custom_sign",   name: "कस्टम सिग्नेचर साइज़",                               w: 400, h: 160, minKB: 0,  maxKB: 200, targetKB: 20, strip: false }
+      ]
+    };
+
+    // ---------- स्टेट ----------
+    let mode = "photo"; // "photo" | "sign"
+    let currentPreset = PRESETS.photo[0];
+    let imgObj = null;
+    let imgX = 0, imgY = 0, imgScale = 1, imgRot = 0;
+    let cachedBlob = null;
+    let cachedQuality = 0.9;
+    let compressTimer = null;
+
+    const workCanvas = document.getElementById("workCanvas");
+    const ctx = workCanvas.getContext("2d", { willReadFrequently: true });
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._tm);
+      t._tm = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    // ---------- मोड स्विचिंग (फोटो / सिग्नेचर) ----------
+    function switchMode(newMode) {
+      mode = newMode;
+      document.getElementById("tabPhoto").classList.toggle("active", mode === "photo");
+      document.getElementById("tabSign").classList.toggle("active", mode === "sign");
+      document.getElementById("photoNameBox").classList.toggle("hidden", mode !== "photo");
+      document.getElementById("signCleanBox").classList.toggle("hidden", mode !== "sign");
+      document.getElementById("dropTitle").textContent =
+        mode === "photo"
+          ? "📷 फोटो चुनें / ड्रॉप करें (या Ctrl + V पेस्ट करें)"
+          : "✍️ सिग्नेचर फोटो चुनें / ड्रॉप करें (या Ctrl + V पेस्ट करें)";
+
+      populatePresets();
+      applySelectedPreset();
+    }
+
+    function populatePresets() {
+      const sel = document.getElementById("selPreset");
+      sel.innerHTML = "";
+      PRESETS[mode].forEach((p) => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = p.name;
+        sel.appendChild(opt);
+      });
+      currentPreset = PRESETS[mode][0];
+    }
+
+    function applySelectedPreset() {
+      const id = document.getElementById("selPreset").value;
+      const found = PRESETS[mode].find((p) => p.id === id) || PRESETS[mode][0];
+      currentPreset = found;
+
+      document.getElementById("inWidth").value = found.w;
+      document.getElementById("inHeight").value = found.h;
+      document.getElementById("slTargetKB").value = found.targetKB;
+      document.getElementById("valTargetKB").textContent = found.targetKB;
+
+      if (mode === "photo") {
+        document.getElementById("chkShowStrip").checked = found.strip;
+      }
+
+      const limitText = found.minKB > 0 ? `${found.minKB} – ${found.maxKB} KB` : `अधिकतम ${found.maxKB} KB`;
+      document.getElementById("presetRuleBadge").textContent = limitText;
+      document.getElementById("statLimit").textContent = limitText;
+
+      syncKbChipHighlight(found.targetKB);
+      updateCanvasDimensions(true);
+    }
+
+    function syncKbChipHighlight(val) {
+      document.querySelectorAll("#kbChips .chip").forEach((c) => {
+        c.classList.toggle("active", Number(c.dataset.kb) === Number(val));
+      });
+    }
+
+    // ---------- इमेज लोड, ड्रैग-ड्रॉप और Ctrl+V ----------
+    function loadImageFile(file) {
+      if (!file || !file.type.startsWith("image/")) return;
+      const r = new FileReader();
+      r.onload = (ev) => {
+        const im = new Image();
+        im.onload = () => {
+          imgObj = im;
+          imgRot = 0;
+          fitImage(mode === "sign" ? "contain" : "cover");
+          document.getElementById("btnDownloadJpg").disabled = false;
+          document.getElementById("btnDownloadPng").disabled = false;
+          showToast(mode === "photo" ? "✅ फोटो लोड हो गई!" : "✅ सिग्नेचर लोड हो गया!");
+        };
+        im.src = ev.target.result;
+      };
+      r.readAsDataURL(file);
+    }
+
+    const dropzone = document.getElementById("dropzone");
+    dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files[0]) loadImageFile(e.dataTransfer.files[0]);
+    });
+
+    document.getElementById("fileInput").addEventListener("change", (e) => {
+      if (e.target.files[0]) loadImageFile(e.target.files[0]);
+      e.target.value = "";
+    });
+
+    window.addEventListener("paste", (e) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type.startsWith("image/")) {
+          const blob = item.getAsFile();
+          if (blob) loadImageFile(blob);
+          break;
+        }
+      }
+    });
+
+    function clearLoadedImg() {
+      imgObj = null;
+      cachedBlob = null;
+      document.getElementById("btnDownloadJpg").disabled = true;
+      document.getElementById("btnDownloadPng").disabled = true;
+      document.getElementById("statActualKB").textContent = "-- KB";
+      document.getElementById("usedQualityTag").textContent = "क्वालिटी: --%";
+      renderCanvas();
+    }
+
+    // ---------- कैनवास आकार, फ़िट, ज़ूम व रोटेट ----------
+    function updateCanvasDimensions(refit = false) {
+      const w = Math.min(2000, Math.max(60, parseInt(document.getElementById("inWidth").value, 10) || 350));
+      const h = Math.min(2000, Math.max(40, parseInt(document.getElementById("inHeight").value, 10) || 450));
+      workCanvas.width = w;
+      workCanvas.height = h;
+      document.getElementById("statDims").textContent = `${w} × ${h} px`;
+      if (refit && imgObj) fitImage(mode === "sign" ? "contain" : "cover");
+      else renderCanvas();
+    }
+
+    function fitImage(type = "cover") {
+      if (!imgObj) return;
+      const w = workCanvas.width;
+      const h = workCanvas.height;
+      const isRot = imgRot % 180 !== 0;
+      const ew = isRot ? imgObj.naturalHeight : imgObj.naturalWidth;
+      const eh = isRot ? imgObj.naturalWidth : imgObj.naturalHeight;
+      const sx = w / ew;
+      const sy = h / eh;
+      imgScale = type === "cover" ? Math.max(sx, sy) : Math.min(sx, sy);
+      imgX = w / 2;
+      imgY = h / 2;
+      renderCanvas();
+    }
+
+    function stepZoom(delta) {
+      if (!imgObj) return;
+      imgScale = Math.max(0.05, imgScale * (1 + delta));
+      renderCanvas();
+    }
+
+    function rotateImg(deg) {
+      if (!imgObj) return;
+      imgRot = (imgRot + deg) % 360;
+      fitImage(mode === "sign" ? "contain" : "cover");
+    }
+
+    // ---------- मुख्य कैनवास रेंडरिंग (फोटो + Name/DOP पट्टी या क्लीन सिग्नेचर) ----------
+    function renderCanvas() {
+      const w = workCanvas.width;
+      const h = workCanvas.height;
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+
+      if (!imgObj) {
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.setLineDash([6, 5]);
+        ctx.lineWidth = 2;
+        ctx.strokeRect(8, 8, w - 16, h - 16);
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#94a3b8";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const fz = Math.max(12, Math.min(20, Math.round(w * 0.055)));
+        ctx.font = `700 ${fz}px 'Segoe UI', 'Noto Sans Devanagari', sans-serif`;
+        ctx.fillText(mode === "photo" ? "यहाँ फोटो दिखेगी" : "यहाँ सिग्नेचर दिखेगा", w / 2, h / 2 - fz * 0.5);
+        ctx.font = `600 ${Math.max(10, Math.round(fz * 0.72))}px 'Segoe UI', sans-serif`;
+        ctx.fillText(`${w} × ${h} px`, w / 2, h / 2 + fz * 0.8);
+        return;
+      }
+
+      ctx.save();
+      ctx.translate(imgX, imgY);
+      ctx.rotate((imgRot * Math.PI) / 180);
+      const dw = imgObj.naturalWidth * imgScale;
+      const dh = imgObj.naturalHeight * imgScale;
+      ctx.drawImage(imgObj, -dw / 2, -dh / 2, dw, dh);
+      ctx.restore();
+
+      // सिग्नेचर क्लीनर फ़िल्टर (दूध जैसा सफेद पेपर + गाढ़ी काली/नीली स्याही)
+      if (mode === "sign" && document.getElementById("chkCleanSign").checked) {
+        cleanSignaturePixels(w, h);
+      }
+
+      // फोटो मोड: सफेद पट्टी पर नाम + तारीख (Name & DOP)
+      if (mode === "photo" && document.getElementById("chkShowStrip").checked) {
+        let nameTxt = document.getElementById("inName").value.trim();
+        if (document.getElementById("chkUpper").checked) nameTxt = nameTxt.toUpperCase();
+        const dateTxt = document.getElementById("inDate").value.trim();
+
+        if (nameTxt || dateTxt) {
+          const stripPct = parseInt(document.getElementById("slStripH").value, 10) / 100;
+          const fontPct = parseInt(document.getElementById("slFontS").value, 10) / 100;
+          const stripH = Math.round(h * (nameTxt && dateTxt ? stripPct : stripPct * 0.62));
+          const stripY = h - stripH;
+
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, stripY, w, stripH);
+
+          // हल्की ऊपरी विभाजक रेखा
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = Math.max(1, Math.round(h * 0.003));
+          ctx.beginPath();
+          ctx.moveTo(0, stripY);
+          ctx.lineTo(w, stripY);
+          ctx.stroke();
+
+          ctx.fillStyle = "#000000";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+
+          if (nameTxt && dateTxt) {
+            const baseF = Math.max(10, Math.round(stripH * 0.36 * fontPct));
+            ctx.font = `700 ${baseF}px Arial, 'Noto Sans Devanagari', sans-serif`;
+            ctx.fillText(nameTxt, w / 2, stripY + stripH * 0.3, w - 12);
+            ctx.font = `700 ${Math.max(9, Math.round(baseF * 0.92))}px Arial, sans-serif`;
+            ctx.fillText(dateTxt, w / 2, stripY + stripH * 0.74, w - 12);
+          } else {
+            const single = nameTxt || dateTxt;
+            const baseF = Math.max(11, Math.round(stripH * 0.54 * fontPct));
+            ctx.font = `700 ${baseF}px Arial, 'Noto Sans Devanagari', sans-serif`;
+            ctx.fillText(single, w / 2, stripY + stripH * 0.52, w - 12);
+          }
+        }
+      }
+
+      // पतला काला बॉर्डर (यदि चुना हो)
+      if (document.getElementById("selBorder").value === "thin") {
+        ctx.strokeStyle = "#000000";
+        ctx.lineWidth = Math.max(2, Math.round(Math.min(w, h) * 0.008));
+        ctx.strokeRect(ctx.lineWidth / 2, ctx.lineWidth / 2, w - ctx.lineWidth, h - ctx.lineWidth);
+      }
+
+      scheduleExactKbCalculation();
+    }
+
+    function cleanSignaturePixels(w, h) {
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const d = imgData.data;
+      const threshVal = parseInt(document.getElementById("slSignThresh").value, 10);
+      const whiteCut = Math.max(105, 245 - threshVal * 1.45);
+      const inkColor = document.getElementById("selInkColor").value;
+
+      for (let i = 0; i < d.length; i += 4) {
+        const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        if (lum >= whiteCut) {
+          d[i] = d[i + 1] = d[i + 2] = 255;
+        } else {
+          const strength = Math.max(0, Math.min(1, (whiteCut - lum) / Math.max(25, whiteCut * 0.65)));
+          const alpha = Math.pow(strength, 0.72);
+          if (inkColor === "black") {
+            const v = Math.round(255 * (1 - alpha));
+            d[i] = d[i + 1] = d[i + 2] = v;
+          } else if (inkColor === "blue") {
+            d[i] = Math.round(255 * (1 - alpha) + 12 * alpha);
+            d[i + 1] = Math.round(255 * (1 - alpha) + 46 * alpha);
+            d[i + 2] = Math.round(255 * (1 - alpha) + 158 * alpha);
+          } else {
+            // ओरिजिनल स्याही को गहरा करें
+            const factor = 1 - alpha * 0.35;
+            d[i] = Math.max(0, Math.round(d[i] * factor));
+            d[i + 1] = Math.max(0, Math.round(d[i + 1] * factor));
+            d[i + 2] = Math.max(0, Math.round(d[i + 2] * factor));
+          }
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    // ---------- 100% वैध JPEG COM पैडिंग (यदि फ़ाइल Min KB से कम हो तो) ----------
+    async function padJpegToMinBytes(blob, minBytes) {
+      if (blob.size >= minBytes) return blob;
+      const buf = new Uint8Array(await blob.arrayBuffer());
+      // JPEG SOI (FF D8) जांचें
+      if (buf.length < 4 || buf[0] !== 0xff || buf[1] !== 0xd8) return blob;
+
+      let need = minBytes - buf.length;
+      const segments = [];
+      // प्रत्येक COM सेगमेंट (FF FE) अधिकतम ~65000 बाइट ले सकता है
+      while (need > 0) {
+        const payloadLen = Math.min(60000, Math.max(2, need - 4));
+        const segLen = payloadLen + 2; // length में स्वयं के 2 बाइट शामिल होते हैं
+        const seg = new Uint8Array(2 + segLen);
+        seg[0] = 0xff;
+        seg[1] = 0xfe; // COM marker
+        seg[2] = (segLen >> 8) & 0xff;
+        seg[3] = segLen & 0xff;
+        seg.fill(0x20, 4); // सुरक्षित ASCII space bytes
+        segments.push(seg);
+        need -= seg.length;
+      }
+
+      const totalLen = buf.length + segments.reduce((s, a) => s + a.length, 0);
+      const out = new Uint8Array(totalLen);
+      out.set(buf.slice(0, 2), 0); // FF D8
+      let offset = 2;
+      for (const seg of segments) {
+        out.set(seg, offset);
+        offset += seg.length;
+      }
+      out.set(buf.slice(2), offset);
+      return new Blob([out], { type: "image/jpeg" });
+    }
+
+    // ---------- सटीक KB बाइनरी सर्च कंप्रेसर ----------
+    function scheduleExactKbCalculation() {
+      clearTimeout(compressTimer);
+      compressTimer = setTimeout(computeExactJpegBlob, 60);
+    }
+
+    async function computeExactJpegBlob() {
+      if (!imgObj) return;
+      const targetKB = parseInt(document.getElementById("slTargetKB").value, 10) || 45;
+      const targetBytes = targetKB * 1024;
+      const toJpg = (q) => new Promise((res) => workCanvas.toBlob(res, "image/jpeg", q));
+
+      // बाइनरी सर्च से उच्चतम क्वालिटी खोजें जो targetBytes के भीतर रहे
+      let lo = 0.05, hi = 0.99;
+      let bestBlob = null;
+      let bestQ = 0.5;
+
+      for (let i = 0; i < 8; i++) {
+        const mid = (lo + hi) / 2;
+        const b = await toJpg(mid);
+        if (!b) break;
+        if (b.size <= targetBytes) {
+          bestBlob = b;
+          bestQ = mid;
+          lo = mid;
+        } else {
+          hi = mid;
+        }
+      }
+
+      if (!bestBlob) {
+        bestBlob = await toJpg(0.05);
+        bestQ = 0.05;
+      }
+
+      // यदि Min KB से कम है और सुरक्षित Min-Padding ऑन है
+      const minKB = currentPreset?.minKB || 0;
+      const minBytes = Math.min(targetBytes - 512, (minKB + 1.5) * 1024);
+      if (document.getElementById("chkMinPad").checked && minKB > 0 && bestBlob.size < minKB * 1024 && targetKB > minKB) {
+        bestBlob = await padJpegToMinBytes(bestBlob, Math.round(minBytes));
+      }
+
+      cachedBlob = bestBlob;
+      cachedQuality = bestQ;
+
+      const actualKB = bestBlob.size / 1024;
+      const actualEl = document.getElementById("statActualKB");
+      actualEl.textContent = `${actualKB.toFixed(1)} KB`;
+      document.getElementById("usedQualityTag").textContent = `क्वालिटी: ${Math.round(bestQ * 100)}%`;
+
+      const maxLimit = currentPreset?.maxKB || targetKB;
+      const withinRange = actualKB <= targetKB + 0.2 && actualKB >= (minKB || 0) && actualKB <= maxLimit + 0.2;
+      actualEl.className = "stat-val " + (actualKB <= targetKB + 0.2 ? "ok" : "warn");
+
+      const badge = document.getElementById("examCheckPill");
+      if (withinRange) {
+        badge.className = "pill pill-green";
+        badge.textContent = `✅ फॉर्म अपलोड के लिए सटीक (${actualKB.toFixed(1)} KB)`;
+      } else if (actualKB > maxLimit) {
+        badge.className = "pill pill-red";
+        badge.textContent = `⚠️ लिमिट (${maxLimit} KB) से अधिक — स्लाइडर घटाएँ`;
+      } else {
+        badge.className = "pill pill-amber";
+        badge.textContent = `ℹ️ वर्तमान साइज: ${actualKB.toFixed(1)} KB`;
+      }
+    }
+
+    // ---------- डाउनलोड ----------
+    async function downloadOutput(fmt) {
+      if (!imgObj) return;
+      const prefix = mode === "photo" ? "Photo" : "Sign";
+      const safeName = (document.getElementById("inName").value.trim() || "GovtForm").replace(/[^a-zA-Z0-9_\-]/g, "_");
+
+      if (fmt === "jpg") {
+        await computeExactJpegBlob();
+        if (!cachedBlob) return;
+        const kb = Math.round(cachedBlob.size / 1024);
+        const url = URL.createObjectURL(cachedBlob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${safeName}_${prefix}_${kb}KB.jpg`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        showToast(`✅ ${prefix} डाउनलोड हो गया (${(cachedBlob.size / 1024).toFixed(1)} KB)`);
+      } else {
+        const blob = await new Promise((res) => workCanvas.toBlob(res, "image/png"));
+        const kb = Math.round(blob.size / 1024);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${safeName}_${prefix}_${kb}KB.png`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        showToast(`✅ PNG डाउनलोड हो गया (${kb} KB)`);
+      }
+    }
+
+    // ---------- तारीख व हेल्पर ----------
+    function setTodayDate() {
+      const d = new Date();
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const yyyy = d.getFullYear();
+      document.getElementById("inDate").value = `DOP: ${dd}-${mm}-${yyyy}`;
+      document.getElementById("chkShowStrip").checked = true;
+      renderCanvas();
+    }
+
+    function clearNameDate() {
+      document.getElementById("inName").value = "";
+      document.getElementById("inDate").value = "";
+      renderCanvas();
+    }
+
+    // ---------- कैनवास ड्रैग व माउस व्हील ज़ूम ----------
+    (function initCanvasPointer() {
+      let dragging = false, lx = 0, ly = 0;
+
+      workCanvas.addEventListener("pointerdown", (e) => {
+        if (!imgObj) return;
+        e.preventDefault();
+        workCanvas.setPointerCapture(e.pointerId);
+        dragging = true;
+        lx = e.clientX;
+        ly = e.clientY;
+      });
+
+      workCanvas.addEventListener("pointermove", (e) => {
+        if (!dragging || !imgObj) return;
+        const rect = workCanvas.getBoundingClientRect();
+        imgX += (e.clientX - lx) * (workCanvas.width / Math.max(1, rect.width));
+        imgY += (e.clientY - ly) * (workCanvas.height / Math.max(1, rect.height));
+        lx = e.clientX;
+        ly = e.clientY;
+        renderCanvas();
+      });
+
+      const end = () => { dragging = false; };
+      workCanvas.addEventListener("pointerup", end);
+      workCanvas.addEventListener("pointercancel", end);
+
+      workCanvas.addEventListener("wheel", (e) => {
+        if (!imgObj) return;
+        e.preventDefault();
+        stepZoom(e.deltaY < 0 ? 0.05 : -0.05);
+      }, { passive: false });
+    })();
+
+    // ---------- इवेंट लिसनर्स ----------
+    document.getElementById("inWidth").addEventListener("change", () => updateCanvasDimensions(true));
+    document.getElementById("inHeight").addEventListener("change", () => updateCanvasDimensions(true));
+    document.getElementById("selBorder").addEventListener("change", renderCanvas);
+
+    ["chkShowStrip", "chkUpper", "inName", "inDate", "chkCleanSign", "selInkColor"].forEach((id) => {
+      const el = document.getElementById(id);
+      el.addEventListener("input", renderCanvas);
+      el.addEventListener("change", renderCanvas);
+    });
+
+    document.getElementById("slStripH").addEventListener("input", (e) => {
+      document.getElementById("valStripH").textContent = e.target.value + "%";
+      renderCanvas();
+    });
+    document.getElementById("slFontS").addEventListener("input", (e) => {
+      document.getElementById("valFontS").textContent = e.target.value + "%";
+      renderCanvas();
+    });
+    document.getElementById("slSignThresh").addEventListener("input", (e) => {
+      document.getElementById("valSignThresh").textContent = e.target.value + "%";
+      renderCanvas();
+    });
+
+    document.getElementById("slTargetKB").addEventListener("input", (e) => {
+      document.getElementById("valTargetKB").textContent = e.target.value;
+      syncKbChipHighlight(e.target.value);
+      scheduleExactKbCalculation();
+    });
+
+    document.querySelectorAll("#kbChips .chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const val = chip.dataset.kb;
+        document.getElementById("slTargetKB").value = val;
+        document.getElementById("valTargetKB").textContent = val;
+        syncKbChipHighlight(val);
+        scheduleExactKbCalculation();
+      });
+    });
+
+    document.getElementById("chkMinPad").addEventListener("change", scheduleExactKbCalculation);
+
+    window.addEventListener("DOMContentLoaded", () => {
+      populatePresets();
+      applySelectedPreset();
+    });
+  </script>
+</body>
+</html>

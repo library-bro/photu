@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>इनकम टैक्स सेवा | Broducate</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --dark: #0f172a;
+      --primary: #2563eb;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --green: #10b981;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 18px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* हीरो बैनर */
+    .hero {
+      background: linear-gradient(125deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 28px 26px;
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 20px;
+      align-items: center;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+      margin-bottom: 18px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(251, 191, 36, 0.2);
+      border: 1px solid #fbbf24;
+      color: #fde68a;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      font-size: 1.75rem;
+      line-height: 1.25;
+      margin-bottom: 10px;
+      font-weight: 900;
+    }
+
+    .hero-note {
+      background: rgba(255, 255, 255, 0.12);
+      border-left: 4px solid #fbbf24;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      color: #f8fafc;
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+
+    .hero-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.15s ease;
+    }
+
+    .cta-btn:hover { transform: translateY(-2px); }
+    .cta-call { background: #fbbf24; color: #0f172a; }
+    .cta-wa { background: #10b981; color: #ffffff; }
+
+    /* दाईं ओर तारीख व संपर्क हाइलाइट कार्ड */
+    .deadline-box {
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+      border: 2px solid #fbbf24;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    .deadline-ay {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .deadline-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .deadline-date {
+      font-size: 1.75rem;
+      font-weight: 900;
+      color: #b45309;
+      margin: 6px 0 12px;
+      background: var(--amber-soft);
+      border: 1px dashed #f59e0b;
+      padding: 8px;
+      border-radius: 10px;
+    }
+
+    .deadline-phone {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .deadline-office {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* मुख्य 3-कॉलम ग्रिड */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.05fr;
+      gap: 16px;
+    }
+
+    .info-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .info-card h2 {
+      font-size: 1.04rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .check-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .check-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      color: #1e293b;
+      font-weight: 600;
+    }
+
+    .check-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #dcfce7;
+      color: #15803d;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 900;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .doc-dot {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    /* त्वरित WhatsApp अपॉइंटमेंट / पूछताछ फ़ॉर्म */
+    .form-group { margin-bottom: 11px; }
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      outline: none;
+      background: #f8fafc;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .submit-wa-btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .submit-wa-btn:hover { filter: brightness(1.06); }
+
+    .trust-strip {
+      margin-top: 16px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-around;
+      gap: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    @media (max-width: 920px) {
+      .hero { grid-template-columns: 1fr; }
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 540px) {
+      body { padding: 10px; }
+      .hero { padding: 18px 16px; }
+      .hero h1 { font-size: 1.35rem; }
+      .deadline-date { font-size: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- हीरो सेक्शन -->
+    <section class="hero">
+      <div>
+        <span class="hero-badge" id="txBadge">ITR फाइलिंग सेवा</span>
+        <h1 id="txTitle">इनकम टैक्स रिटर्न (ITR) एवं पैन/टैक्स परामर्श</h1>
+        <div class="hero-note" id="txNote">समय पर ITR फाइल करें और लेट फीस (₹1,000 से ₹5,000) से बचें।</div>
+        <div class="hero-btns">
+          <a id="btnCallNow" href="tel:9229081234" class="cta-btn cta-call">📞 अभी कॉल करें: 9229081234</a>
+          <a id="btnWaNow" href="https://wa.me/919229081234" target="_blank" rel="noopener" class="cta-btn cta-wa">💬 WhatsApp पर संपर्क करें</a>
+        </div>
+      </div>
+
+      <div class="deadline-box">
+        <div class="deadline-ay" id="txAY">AY 2026-27 (FY 2025-26)</div>
+        <div class="deadline-label">ITR फाइलिंग की अंतिम तिथि</div>
+        <div class="deadline-date" id="txLastDate">31 जुलाई 2026</div>
+        <div class="deadline-phone" id="txPhoneDisplay">📞 9229081234</div>
+        <div class="deadline-office" id="txOffice">Broducate डिजिटल सेवा केंद्र</div>
+      </div>
+    </section>
+
+    <!-- 3-कॉलम विवरण -->
+    <section class="main-grid">
+      <!-- सेवाएँ -->
+      <div class="info-card">
+        <h2>✅ हमारी प्रमुख टैक्स सेवाएँ</h2>
+        <ul class="check-list" id="txServicesList"></ul>
+      </div>
+
+      <!-- दस्तावेज़ -->
+      <div class="info-card">
+        <h2>📋 आवश्यक दस्तावेज़</h2>
+        <ul class="check-list" id="txDocsList"></ul>
+      </div>
+
+      <!-- त्वरित WhatsApp पूछताछ -->
+      <div class="info-card">
+        <h2>⚡ ITR फाइलिंग के लिए तुरंत संपर्क</h2>
+        <div class="form-group">
+          <label for="custName">आपका नाम</label>
+          <input type="text" id="custName" placeholder="उदा. राजेश शर्मा" />
+        </div>
+        <div class="form-group">
+          <label for="custMobile">मोबाइल नंबर</label>
+          <input type="text" id="custMobile" placeholder="10 अंकों का नंबर" maxlength="10" />
+        </div>
+        <div class="form-group">
+          <label for="custService">किस सेवा की जानकारी चाहिए?</label>
+          <select id="custService"></select>
+        </div>
+        <button type="button" id="sendEnquiryBtn" class="submit-wa-btn">💬 WhatsApp पर विवरण भेजें</button>
+      </div>
+    </section>
+
+    <div class="trust-strip">
+      <span>🔒 100% सुरक्षित व गोपनीय फाइलिंग</span>
+      <span>⚡ तेज़ ई-वेरिफिकेशन एवं रसीद</span>
+      <span>🧾 लोन व वीज़ा हेतु सटीक ITR कॉपी</span>
+    </div>
+  </div>
+
+  <script>
+    const FALLBACK_TAX = {
+      badge: "ITR फाइलिंग सेवा",
+      title: "इनकम टैक्स रिटर्न (ITR) एवं पैन/टैक्स परामर्श",
+      assessmentYear: "AY 2026-27 (FY 2025-26)",
+      lastDate: "31 जुलाई 2026",
+      highlightNote: "समय पर ITR फाइल करें और लेट फीस (₹1,000 से ₹5,000) से बचें।",
+      phone: "9229081234",
+      whatsapp: "919229081234",
+      officeAddress: "Broducate डिजिटल सेवा केंद्र",
+      services: [
+        "वेतनभोगी (Salaried) ITR-1 फाइलिंग",
+        "व्यापारी एवं दुकानदार (Business) ITR-3 / ITR-4",
+        "TDS रिफंड एवं फॉर्म 16 मिलान",
+        "नया PAN कार्ड, सुधार एवं आधार लिंकिंग",
+        "GST रजिस्ट्रेशन एवं मासिक रिटर्न सहायता"
+      ],
+      documents: [
+        "पैन कार्ड एवं आधार कार्ड",
+        "बैंक स्टेटमेंट (1 अप्रैल से 31 मार्च तक)",
+        "फॉर्म 16 / सैलरी स्लिप (यदि लागू हो)",
+        "आधार से लिंक मोबाइल नंबर (OTP हेतु)"
+      ]
+    };
+
+    let currentTax = { ...FALLBACK_TAX };
+
+    function renderTaxPage(tx) {
+      currentTax = { ...FALLBACK_TAX, ...(tx || {}) };
+      const phone = (currentTax.phone || "9229081234").replace(/\s+/g, "");
+      const wa = (currentTax.whatsapp || ("91" + phone)).replace(/[^\d]/g, "");
+
+      document.getElementById("txBadge").textContent = currentTax.badge || FALLBACK_TAX.badge;
+      document.getElementById("txTitle").textContent = currentTax.title || FALLBACK_TAX.title;
+      document.getElementById("txNote").textContent = currentTax.highlightNote || FALLBACK_TAX.highlightNote;
+      document.getElementById("txAY").textContent = currentTax.assessmentYear || FALLBACK_TAX.assessmentYear;
+      document.getElementById("txLastDate").textContent = currentTax.lastDate || FALLBACK_TAX.lastDate;
+      document.getElementById("txPhoneDisplay").textContent = "📞 " + (currentTax.phone || "9229081234");
+      document.getElementById("txOffice").textContent = currentTax.officeAddress || FALLBACK_TAX.officeAddress;
+
+      const btnCall = document.getElementById("btnCallNow");
+      btnCall.href = "tel:" + phone;
+      btnCall.textContent = "📞 अभी कॉल करें: " + (currentTax.phone || "9229081234");
+
+      const btnWa = document.getElementById("btnWaNow");
+      const defaultMsg = encodeURIComponent(`नमस्ते, मुझे ${currentTax.assessmentYear} की ITR फाइलिंग के संबंध में जानकारी चाहिए।`);
+      btnWa.href = `https://wa.me/${wa}?text=${defaultMsg}`;
+
+      // सेवाएँ सूची व ड्रॉपडाउन
+      const srvList = document.getElementById("txServicesList");
+      const srvSelect = document.getElementById("custService");
+      srvList.innerHTML = "";
+      srvSelect.innerHTML = "";
+
+      (currentTax.services || FALLBACK_TAX.services).forEach((item) => {
+        const li = document.createElement("li");
+        li.innerHTML = `<span class="check-dot">✓</span><span>${escapeHtml(item)}</span>`;
+        srvList.appendChild(li);
+
+        const opt = document.createElement("option");
+        opt.value = item;
+        opt.textContent = item;
+        srvSelect.appendChild(opt);
+      });
+
+      // दस्तावेज़ सूची
+      const docList = document.getElementById("txDocsList");
+      docList.innerHTML = "";
+      (currentTax.documents || FALLBACK_TAX.documents).forEach((item) => {
+        const li = document.createElement("li");
+        li.innerHTML = `<span class="check-dot doc-dot">•</span><span>${escapeHtml(item)}</span>`;
+        docList.appendChild(li);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    document.getElementById("sendEnquiryBtn").addEventListener("click", () => {
+      const name = document.getElementById("custName").value.trim() || "ग्राहक";
+      const mob = document.getElementById("custMobile").value.trim();
+      const srv = document.getElementById("custService").value;
+      const wa = (currentTax.whatsapp || "919229081234").replace(/[^\d]/g, "");
+      const msg = `नमस्ते,\nमेरा नाम: ${name}${mob ? "\nमोबाइल: " + mob : ""}\nसेवा: ${srv}\nवर्ष: ${currentTax.assessmentYear}\nकृपया फाइलिंग हेतु संपर्क करें।`;
+      window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+    });
+
+    window.addEventListener("message", (event) => {
+      if (event.data && event.data.type === "BRODUCATE_CONFIG_SYNC" && event.data.config) {
+        renderTaxPage(event.data.config.incomeTax);
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      renderTaxPage(FALLBACK_TAX);
+      try {
+        if (window.parent && window.parent.BRODUCATE_SUITE) {
+          renderTaxPage(window.parent.BRODUCATE_SUITE.getConfig()?.incomeTax);
+        }
+      } catch (_) {}
+      window.parent?.postMessage({ type: "BRODUCATE_REQUEST_CONFIG" }, "*");
+    });
+  </script>
+</body>
+</html>

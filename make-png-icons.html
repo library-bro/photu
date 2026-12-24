@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Broducate PWA Icon Generator</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; gap: 16px; margin: 0; }
+    canvas { border-radius: 24px; box-shadow: 0 12px 30px rgba(0,0,0,0.45); }
+    .btns { display: flex; gap: 12px; flex-wrap: wrap; }
+    button { padding: 12px 20px; border: none; border-radius: 10px; font-size: 1rem; font-weight: 800; cursor: pointer; background: #10b981; color: #fff; }
+    button:hover { filter: brightness(1.08); }
+  </style>
+</head>
+<body>
+  <h2>Broducate PWA आइकन डाउनलोडर</h2>
+  <canvas id="c" width="512" height="512" style="width:180px;height:180px;"></canvas>
+  <div class="btns">
+    <button onclick="dl(192)">📥 icon-192.png डाउनलोड करें</button>
+    <button onclick="dl(512)">📥 icon-512.png डाउनलोड करें</button>
+  </div>
+  <p style="color:#94a3b8;font-size:0.88rem;">दोनों डाउनलोड हुई PNG फ़ाइलों को <b>assets/</b> फ़ोल्डर में सेव करें।</p>
+
+  <script>
+    function drawIcon(size) {
+      const cv = document.createElement("canvas");
+      cv.width = size; cv.height = size;
+      const ctx = cv.getContext("2d");
+      const r = size * 0.21;
+
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, "#0f172a");
+      grad.addColorStop(0.55, "#1e3a8a");
+      grad.addColorStop(1, "#2563eb");
+
+      ctx.beginPath();
+      ctx.roundRect(0, 0, size, size, r);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.roundRect(size * 0.047, size * 0.047, size * 0.906, size * 0.906, r * 0.84);
+      ctx.strokeStyle = "rgba(255,255,255,0.2)";
+      ctx.lineWidth = Math.max(2, size * 0.012);
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `900 ${Math.round(size * 0.50)}px "Arial Black", Arial, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("B", size / 2, size * 0.39);
+
+      const pillW = size * 0.68, pillH = size * 0.135;
+      const px = (size - pillW) / 2, py = size * 0.675;
+      const g2 = ctx.createLinearGradient(px, py, px + pillW, py);
+      g2.addColorStop(0, "#f59e0b");
+      g2.addColorStop(1, "#facc15");
+
+      ctx.beginPath();
+      ctx.roundRect(px, py, pillW, pillH, pillH / 2);
+      ctx.fillStyle = g2;
+      ctx.fill();
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = `900 ${Math.round(size * 0.074)}px "Segoe UI", Arial, sans-serif`;
+      ctx.fillText("BRODUCATE", size / 2, py + pillH * 0.54);
+
+      return cv;
+    }
+
+    const preview = document.getElementById("c");
+    preview.getContext("2d").drawImage(drawIcon(512), 0, 0);
+
+    function dl(size) {
+      const a = document.createElement("a");
+      a.download = `icon-${size}.png`;
+      a.href = drawIcon(size).toDataURL("image/png");
+      a.click();
+    }
+  </script>
+</body>
+</html>

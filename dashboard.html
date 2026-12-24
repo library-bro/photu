@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Broducate डेवलपर डैशबोर्ड</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --dark: #0f172a;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ==================== लॉक स्क्रीन ==================== */
+    .lock-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    }
+
+    .lock-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 390px;
+      padding: 28px 24px;
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+
+    .lock-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: #eff6ff;
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      margin-bottom: 12px;
+      border: 2px solid #bfdbfe;
+    }
+
+    .lock-card h2 { font-size: 1.25rem; margin-bottom: 6px; }
+    .lock-card p { font-size: 0.84rem; color: var(--muted); margin-bottom: 18px; }
+
+    .pin-input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 1.15rem;
+      text-align: center;
+      letter-spacing: 6px;
+      font-weight: 800;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .pin-input:focus { border-color: var(--primary); }
+    .pin-error { color: var(--danger); font-size: 0.82rem; font-weight: 700; margin-bottom: 10px; }
+
+    /* ==================== मुख्य डैशबोर्ड लेआउट ==================== */
+    .dash-wrap {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .dash-topbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .dash-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .dash-tab {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #334155;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .dash-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .dash-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .btn:hover { filter: brightness(0.96); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
+    .btn-warning { background: var(--warning); border-color: var(--warning); color: #0f172a; }
+    .btn-danger { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
+    .btn-full { width: 100%; padding: 11px; font-size: 0.94rem; }
+
+    .dash-content {
+      padding: 16px;
+      max-width: 1020px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+    }
+
+    .pane { display: none; }
+    .pane.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badge-status {
+      font-size: 0.72rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+
+    .badge-off { background: #fee2e2; color: #b91c1c; }
+    .badge-on { background: #dcfce7; color: #15803d; }
+
+    .field { margin-bottom: 12px; }
+    .field:last-child { margin-bottom: 0; }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="password"],
+    input[type="url"],
+    textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      outline: none;
+      background: #ffffff;
+    }
+
+    input:focus, textarea:focus { border-color: var(--primary); }
+    textarea { resize: vertical; min-height: 92px; line-height: 1.45; }
+
+    .hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    /* इमेज अपलोड प्रीव्यू बॉक्स */
+    .media-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .preview-circle {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 3px solid var(--primary);
+      object-fit: cover;
+      background: #e2e8f0;
+      flex-shrink: 0;
+    }
+
+    .preview-logo {
+      height: 54px;
+      max-width: 160px;
+      object-fit: contain;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 4px;
+      background: #f8fafc;
+    }
+
+    /* बड़ा ON/OFF टॉगल स्विच */
+    .toggle-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #94a3b8;
+      transition: 0.25s;
+      border-radius: 999px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 22px;
+      width: 22px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #ffffff;
+      transition: 0.25s;
+      border-radius: 50%;
+    }
+
+    .switch input:checked + .slider { background-color: var(--success); }
+    .switch input:checked + .slider:before { transform: translateX(22px); }
+
+    .info-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s;
+      z-index: 90;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 720px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 1. पिन लॉक स्क्रीन ==================== -->
+  <div id="lockScreen" class="lock-screen">
+    <div class="lock-card">
+      <div class="lock-icon">🔐</div>
+      <h2>डेवलपर डैशबोर्ड लॉगिन</h2>
+      <p>टैगलाइन, फोटो, फ़ुटर विज्ञापन, PDF ब्रांडिंग व इनकम टैक्स पेज बदलने के लिए पिन दर्ज करें।</p>
+      <input type="password" id="pinInput" class="pin-input" placeholder="••••" maxlength="12" inputmode="numeric" />
+      <div id="pinError" class="pin-error hidden">❌ गलत पिन! कृपया पुनः प्रयास करें।</div>
+      <button id="unlockBtn" class="btn btn-primary btn-full">🔓 डैशबोर्ड खोलें</button>
+      <p class="hint" style="margin-top:12px;">डिफ़ॉल्ट पिन: <strong>2026</strong> (लॉगिन के बाद 'सिस्टम/Pages' टैब से बदला जा सकता है)</p>
+    </div>
+  </div>
+
+  <!-- ==================== 2. मुख्य डैशबोर्ड ==================== -->
+  <div id="dashWrap" class="dash-wrap hidden">
+    <div class="dash-topbar">
+      <div class="dash-tabs">
+        <button class="dash-tab active" data-pane="header">🎨 हेडर व फ़ुटर एड</button>
+        <button class="dash-tab" data-pane="branding">🔖 PDF फ़ुटर व QR लोगो</button>
+        <button class="dash-tab" data-pane="tax">📊 इनकम टैक्स पेज</button>
+        <button class="dash-tab" data-pane="system">☁️ सिस्टम / Pages (0 Read)</button>
+      </div>
+
+      <div class="dash-actions">
+        <button id="applyLiveBtn" class="btn btn-primary">💾 लाइव लागू करें</button>
+        <button id="downloadConfigBtn" class="btn btn-success">📥 config.json डाउनलोड</button>
+      </div>
+    </div>
+
+    <div class="dash-content">
+      <div class="info-banner">
+        <strong>0 Read / Write अपडेट तरीका:</strong> पहले <strong>"💾 लाइव लागू करें"</strong> दबाकर तुरंत बदलाव देखें। जब सब सही लगे, तो <strong>"📥 config.json डाउनलोड"</strong> दबाएं और उस फ़ाइल को अपने GitHub / Cloudflare Pages के मुख्य फ़ोल्डर में अपलोड (Replace) कर दें — सभी दुकानदारों के पास तुरंत अपडेट पहुँच जाएगा।
+      </div>
+
+      <!-- ========== टैब 1: हेडर, गोल फोटो और फ़ुटर विज्ञापन ========== -->
+      <div id="pane-header" class="pane active">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">🏷️ हेडर टैगलाइन व Broducate लोगो</div>
+            <div class="field">
+              <label for="inTagline">बीच का टैगलाइन संदेश</label>
+              <input type="text" id="inTagline" placeholder="आपकी सफलता ही हमारी खुशी" />
+            </div>
+            <div class="grid-2" style="gap:8px; margin-bottom:12px;">
+              <div class="field" style="margin:0;">
+                <label for="inPrefix">लोगो पहला भाग</label>
+                <input type="text" id="inPrefix" placeholder="Bro" />
+              </div>
+              <div class="field" style="margin:0;">
+                <label for="inSuffix">लोगो दूसरा भाग (नीला)</label>
+                <input type="text" id="inSuffix" placeholder="ducate" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="inSubtitle">लोगो के नीचे उपशीर्षक</label>
+              <input type="text" id="inSubtitle" placeholder="फोटोकॉपी शॉप वर्कर सूट" />
+            </div>
+            <div class="field">
+              <label>कस्टम लोगो इमेज (वैकल्पिक — खाली रखने पर टेक्स्ट लोगो दिखेगा)</label>
+              <div class="media-row">
+                <img id="prevBrandLogo" class="preview-logo hidden" alt="Brand Logo" />
+                <input type="file" id="fileBrandLogo" accept="image/*" style="max-width:220px;" />
+                <button type="button" id="clearBrandLogoBtn" class="btn btn-danger">हटाएँ</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">👤 दाईं ओर गोल पासपोर्ट फोटो</div>
+            <div class="media-row" style="margin-bottom:12px;">
+             document.getElementById("prevOwnerPhoto").src = cfg.ownerPhoto || EMPTY_AVATAR;
+              <div style="flex:1; min-width:170px;">
+                <input type="file" id="fileOwnerPhoto" accept="image/*" style="margin-bottom:8px; width:100%;" />
+                <button type="button" id="clearOwnerPhotoBtn" class="btn btn-danger">फोटो हटाएँ</button>
+              </div>
+            </div>
+            <p class="hint">अपलोड करते ही फोटो स्वतः वर्गाकार (220×220 px) क्रॉप व कंप्रेस होकर गोल फ्रेम के लिए सेट हो जाएगी, ताकि वेबसाइट तेज़ खुले।</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">📢 सबसे नीचे फ़ुटर विज्ञापन पट्टी</div>
+          <div class="field">
+            <label for="inFooterText">विज्ञापन टेक्स्ट</label>
+            <input type="text" id="inFooterText" placeholder="*आपके काम की ऐप्स, भरोसेमंद साईट apps.broducate.com   संपर्क करें 9229081234" />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="inFooterSite">वेबसाइट लिंक (URL)</label>
+              <input type="url" id="inFooterSite" placeholder="https://apps.broducate.com" />
+            </div>
+            <div class="field">
+              <label for="inFooterPhone">संपर्क मोबाइल नंबर</label>
+              <input type="text" id="inFooterPhone" placeholder="9229081234" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== टैब 2: PDF फ़ुटर ब्रांडिंग और QR सेंटर लोगो ========== -->
+      <div id="pane-branding" class="pane">
+        <div class="grid-2">
+          <!-- PDF Footer Branding -->
+          <div class="card">
+            <div class="card-title">
+              <span>📄 फिनिश्ड PDF फ़ुटर ब्रांडिंग</span>
+              <span id="pdfBrandBadge" class="badge-status badge-off">अभी बंद (OFF)</span>
+            </div>
+
+            <div class="toggle-box">
+              <div>
+                <div style="font-weight:800; font-size:0.88rem;">PDF के नीचे ऑटोमैटिक लोगो व साइट प्रिंट करें</div>
+                <div class="hint" style="margin-top:2px;">इसे ON करने पर PDF स्टूडियो और PDF कंप्रेसर से बनने वाली हर PDF की फ़ुटर लाइन पर लोगो व apps.broducate.com छपेगा।</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="chkPdfFooterEnabled" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="grid-2" style="gap:8px; margin-bottom:12px;">
+              <div class="field" style="margin:0;">
+                <label for="inPdfBrandText">PDF फ़ुटर ब्रांड नाम</label>
+                <input type="text" id="inPdfBrandText" placeholder="Broducate" />
+              </div>
+              <div class="field" style="margin:0;">
+                <label for="inPdfSiteText">PDF फ़ुटर वेबसाइट टेक्स्ट</label>
+                <input type="text" id="inPdfSiteText" placeholder="apps.broducate.com" />
+              </div>
+            </div>
+
+            <div class="grid-2" style="gap:8px; margin-bottom:12px;">
+              <div class="field" style="margin:0;">
+                <label for="inPdfFontSize">फ़ॉन्ट साइज (pt)</label>
+                <input type="number" id="inPdfFontSize" min="6" max="14" step="0.5" value="8" />
+              </div>
+              <div class="field" style="margin:0;">
+                <label for="inPdfOpacity">स्पष्टता / Opacity (0.2–1.0)</label>
+                <input type="number" id="inPdfOpacity" min="0.2" max="1" step="0.05" value="0.85" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>PDF फ़ुटर लोगो इमेज (वैकल्पिक — न होने पर मुख्य लोगो या Broducate बैज उपयोग होगा)</label>
+              <div class="media-row">
+                <img id="prevPdfLogo" class="preview-logo hidden" alt="PDF Logo" />
+                <input type="file" id="filePdfLogo" accept="image/*" style="max-width:210px;" />
+                <button type="button" id="clearPdfLogoBtn" class="btn btn-danger">हटाएँ</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- QR Center Logo -->
+          <div class="card">
+            <div class="card-title">
+              <span>🔳 जनरेटेड QR कोड सेंटर लोगो</span>
+              <span id="qrBrandBadge" class="badge-status badge-on">चालू (ON)</span>
+            </div>
+
+            <div class="toggle-box">
+              <div>
+                <div style="font-weight:800; font-size:0.88rem;">QR के बीच में हमारा लोगो लगाएं</div>
+                <div class="hint" style="margin-top:2px;">High Error Correction (H) के कारण बीच में लोगो आने पर भी QR 100% तेज़ी से स्कैन होता है।</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="chkQrShowLogo" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="grid-2" style="gap:8px; margin-bottom:12px;">
+              <div class="field" style="margin:0;">
+                <label for="inQrLogoText">QR सेंटर टेक्स्ट बैज (इमेज न होने पर)</label>
+                <input type="text" id="inQrLogoText" placeholder="Broducate" />
+              </div>
+              <div class="field" style="margin:0;">
+                <label for="inQrRatio">लोगो अनुपात (0.16–0.26)</label>
+                <input type="number" id="inQrRatio" min="0.14" max="0.28" step="0.01" value="0.22" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>QR सेंटर कस्टम लोगो इमेज (PNG/JPG)</label>
+              <div class="media-row">
+                <img id="prevQrLogo" class="preview-logo hidden" alt="QR Logo" />
+                <input type="file" id="fileQrLogo" accept="image/*" style="max-width:210px;" />
+                <button type="button" id="clearQrLogoBtn" class="btn btn-danger">हटाएँ</button>
+              </div>
+              <p class="hint">अगर यहाँ अलग लोगो नहीं डालते हैं, तो सिस्टम स्वतः आपका मुख्य हेडर लोगो या 'Broducate' बैज QR के बीच में लगा देगा।</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== टैब 3: इनकम टैक्स प्रचार पेज एडिटर ========== -->
+      <div id="pane-tax" class="pane">
+        <div class="card">
+          <div class="card-title">📊 इनकम टैक्स पेज (तीसरा नेविगेशन बटन) की जानकारी</div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="inTaxBadge">ऊपरी बैज टेक्स्ट</label>
+              <input type="text" id="inTaxBadge" placeholder="ITR फाइलिंग सेवा" />
+            </div>
+            <div class="field">
+              <label for="inTaxAY">निर्धारण वर्ष (Assessment Year)</label>
+              <input type="text" id="inTaxAY" placeholder="AY 2026-27 (FY 2025-26)" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="inTaxTitle">मुख्य शीर्षक</label>
+            <input type="text" id="inTaxTitle" placeholder="इनकम टैक्स रिटर्न (ITR) एवं पैन/टैक्स परामर्श" />
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="inTaxLastDate">अंतिम तारीख (Last Date)</label>
+              <input type="text" id="inTaxLastDate" placeholder="31 जुलाई 2026" />
+            </div>
+            <div class="field">
+              <label for="inTaxOffice">केंद्र / कार्यालय का नाम व पता</label>
+              <input type="text" id="inTaxOffice" placeholder="Broducate डिजिटल सेवा केंद्र" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="inTaxNote">महत्वपूर्ण सूचना / ऑफर पट्टी</label>
+            <input type="text" id="inTaxNote" placeholder="समय पर ITR फाइल करें और लेट फीस से बचें।" />
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="inTaxPhone">कॉल करने का नंबर</label>
+              <input type="text" id="inTaxPhone" placeholder="9229081234" />
+            </div>
+            <div class="field">
+              <label for="inTaxWhatsapp">WhatsApp नंबर (91 सहित)</label>
+              <input type="text" id="inTaxWhatsapp" placeholder="919229081234" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="inTaxServices">उपलब्ध सेवाएँ (हर नई लाइन में एक सेवा लिखें)</label>
+              <textarea id="inTaxServices"></textarea>
+            </div>
+            <div class="field">
+              <label for="inTaxDocs">आवश्यक दस्तावेज़ (हर नई लाइन में एक दस्तावेज़ लिखें)</label>
+              <textarea id="inTaxDocs"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== टैब 4: पिन, बैकअप और वैकल्पिक क्लाउड सिंक ========== -->
+      <div id="pane-system" class="pane">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">🔑 एडमिन पिन व बैकअप प्रबंधन</div>
+            <div class="field">
+              <label for="inAdminPin">डैशबोर्ड लॉगिन पिन</label>
+              <input type="text" id="inAdminPin" placeholder="2026" />
+              <p class="hint">पिन बदलने के बाद 'लाइव लागू करें' और 'config.json डाउनलोड' जरूर करें।</p>
+            </div>
+
+            <div class="field" style="margin-top:14px;">
+              <label>पुराना config.json इम्पोर्ट करें (लोड करने हेतु)</label>
+              <input type="file" id="importConfigFile" accept="application/json,.json" />
+            </div>
+
+            <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" id="resetDefaultBtn" class="btn btn-danger">↺ लोकल बदलाव हटाकर config.json रीलोड करें</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">☁️ वैकल्पिक लाइव क्लाउड सिंक (Firebase JSON)</div>
+            <div class="toggle-box">
+              <div>
+                <div style="font-weight:800; font-size:0.86rem;">स्मार्ट कैश्ड क्लाउड सिंक</div>
+                <div class="hint" style="margin-top:2px;">बंद रहने पर 0 Read/Write रहेगा। चालू करने पर ब्राउज़र 6 घंटे में केवल 1 बार URL पढ़ेगा।</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="chkCloudEnabled" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="field">
+              <label for="inFirebaseUrl">Firebase Realtime DB / Raw JSON URL</label>
+              <input type="url" id="inFirebaseUrl" placeholder="https://your-project-default-rtdb.firebaseio.com/shopConfig.json" />
+            </div>
+            <div class="field">
+              <label for="inCacheHours">लोकल कैश अवधि (घंटों में)</label>
+              <input type="number" id="inCacheHours" min="1" max="72" value="6" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let cfg = {
+      version: "1.0.0", adminPin: "2026",
+      brand: { namePrefix: "Bro", nameSuffix: "ducate", subtitle: "फोटोकॉपी शॉप वर्कर सूट", logoDataUrl: "" },
+      tagline: "आपकी सफलता ही हमारी खुशी", ownerPhoto: "",
+      footerAd: { text: "", siteUrl: "https://apps.broducate.com", phone: "9229081234" },
+      pdfFooterBranding: { enabled: false, brandText: "Broducate", siteText: "apps.broducate.com", logoDataUrl: "", opacity: 0.85, fontSizePt: 8 },
+      qrBranding: { showLogo: true, logoText: "Broducate", logoDataUrl: "", logoSizeRatio: 0.22 },
+      incomeTax: { services: [], documents: [] },
+      cloudSync: { enabled: false, firebaseJsonUrl: "", cacheHours: 6 }
+    };
+    const EMPTY_AVATAR = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#cbd5e1"/><circle cx="50" cy="38" r="18" fill="#64748b"/><path d="M20 92 C20 68 80 68 80 92" fill="#64748b"/></svg>`);
+    let isUnlocked = false;
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._tm);
+      t._tm = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    // इमेज को हल्के DataURL में कंप्रेस करने वाला हेल्पर (ताकि config.json का आकार छोटा रहे)
+    function compressImageFile(file, maxW, maxH, squareCrop = false, mime = "image/jpeg", quality = 0.85) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement("canvas");
+            const ctx = c.getContext("2d");
+            if (squareCrop) {
+              const size = Math.min(maxW, maxH);
+              c.width = size;
+              c.height = size;
+              const minSide = Math.min(img.width, img.height);
+              const sx = (img.width - minSide) / 2;
+              const sy = (img.height - minSide) / 2;
+              ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            } else {
+              const ratio = Math.min(maxW / img.width, maxH / img.height, 1);
+              c.width = Math.max(1, Math.round(img.width * ratio));
+              c.height = Math.max(1, Math.round(img.height * ratio));
+              ctx.drawImage(img, 0, 0, c.width, c.height);
+            }
+            resolve(c.toDataURL(mime, quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // पैरेंट शेल से कॉन्फ़िग प्राप्त करना
+    window.addEventListener("message", (event) => {
+      if (event.data && event.data.type === "BRODUCATE_CONFIG_SYNC" && event.data.config) {
+        cfg = structuredClone(event.data.config);
+        populateForm();
+      }
+    });
+
+    // लोड होते ही कॉन्फ़िग मांगें
+    window.addEventListener("DOMContentLoaded", () => {
+      try {
+        if (window.parent && window.parent.BRODUCATE_SUITE) {
+          cfg = structuredClone(window.parent.BRODUCATE_SUITE.getConfig());
+          populateForm();
+        }
+      } catch (_) {}
+      window.parent?.postMessage({ type: "BRODUCATE_REQUEST_CONFIG" }, "*");
+    });
+
+    // पिन अनलॉक लॉजिक
+    function attemptUnlock() {
+      const entered = document.getElementById("pinInput").value.trim();
+      const expected = String(cfg?.adminPin || "2026");
+      if (entered === expected) {
+        isUnlocked = true;
+        document.getElementById("lockScreen").classList.add("hidden");
+        document.getElementById("dashWrap").classList.remove("hidden");
+        document.getElementById("pinError").classList.add("hidden");
+        populateForm();
+      } else {
+        document.getElementById("pinError").classList.remove("hidden");
+        document.getElementById("pinInput").select();
+      }
+    }
+
+    document.getElementById("unlockBtn").addEventListener("click", attemptUnlock);
+    document.getElementById("pinInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") attemptUnlock();
+    });
+
+    // टैब स्विचिंग
+    document.querySelectorAll(".dash-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".dash-tab").forEach((t) => t.classList.remove("active"));
+        document.querySelectorAll(".pane").forEach((p) => p.classList.remove("active"));
+        tab.classList.add("active");
+        document.getElementById("pane-" + tab.dataset.pane).classList.add("active");
+      });
+    });
+
+    function updateStatusBadges() {
+      const pdfOn = document.getElementById("chkPdfFooterEnabled").checked;
+      const pdfBadge = document.getElementById("pdfBrandBadge");
+      pdfBadge.textContent = pdfOn ? "चालू (ON)" : "अभी बंद (OFF)";
+      pdfBadge.className = "badge-status " + (pdfOn ? "badge-on" : "badge-off");
+
+      const qrOn = document.getElementById("chkQrShowLogo").checked;
+      const qrBadge = document.getElementById("qrBrandBadge");
+      qrBadge.textContent = qrOn ? "चालू (ON)" : "बंद (OFF)";
+      qrBadge.className = "badge-status " + (qrOn ? "badge-on" : "badge-off");
+    }
+
+    document.getElementById("chkPdfFooterEnabled").addEventListener("change", updateStatusBadges);
+    document.getElementById("chkQrShowLogo").addEventListener("change", updateStatusBadges);
+
+    // फ़ॉर्म में डेटा भरना
+    function populateForm() {
+      if (!cfg) return;
+
+      document.getElementById("inTagline").value = cfg.tagline || "";
+      document.getElementById("inPrefix").value = cfg.brand?.namePrefix || "Bro";
+      document.getElementById("inSuffix").value = cfg.brand?.nameSuffix || "ducate";
+      document.getElementById("inSubtitle").value = cfg.brand?.subtitle || "";
+
+      setImgPreview("prevBrandLogo", cfg.brand?.logoDataUrl);
+      document.getElementById("prevOwnerPhoto").src = cfg.ownerPhoto || EMPTY_AVATAR;
+
+      document.getElementById("inFooterText").value = cfg.footerAd?.text || "";
+      document.getElementById("inFooterSite").value = cfg.footerAd?.siteUrl || "";
+      document.getElementById("inFooterPhone").value = cfg.footerAd?.phone || "";
+
+      // PDF Footer Branding
+      document.getElementById("chkPdfFooterEnabled").checked = Boolean(cfg.pdfFooterBranding?.enabled);
+      document.getElementById("inPdfBrandText").value = cfg.pdfFooterBranding?.brandText || "Broducate";
+      document.getElementById("inPdfSiteText").value = cfg.pdfFooterBranding?.siteText || "apps.broducate.com";
+      document.getElementById("inPdfFontSize").value = cfg.pdfFooterBranding?.fontSizePt ?? 8;
+      document.getElementById("inPdfOpacity").value = cfg.pdfFooterBranding?.opacity ?? 0.85;
+      setImgPreview("prevPdfLogo", cfg.pdfFooterBranding?.logoDataUrl);
+
+      // QR Center Logo
+      document.getElementById("chkQrShowLogo").checked = cfg.qrBranding?.showLogo !== false;
+      document.getElementById("inQrLogoText").value = cfg.qrBranding?.logoText || "Broducate";
+      document.getElementById("inQrRatio").value = cfg.qrBranding?.logoSizeRatio ?? 0.22;
+      setImgPreview("prevQrLogo", cfg.qrBranding?.logoDataUrl);
+
+      // Income Tax
+      const tx = cfg.incomeTax || {};
+      document.getElementById("inTaxBadge").value = tx.badge || "";
+      document.getElementById("inTaxAY").value = tx.assessmentYear || "";
+      document.getElementById("inTaxTitle").value = tx.title || "";
+      document.getElementById("inTaxLastDate").value = tx.lastDate || "";
+      document.getElementById("inTaxOffice").value = tx.officeAddress || "";
+      document.getElementById("inTaxNote").value = tx.highlightNote || "";
+      document.getElementById("inTaxPhone").value = tx.phone || "";
+      document.getElementById("inTaxWhatsapp").value = tx.whatsapp || "";
+      document.getElementById("inTaxServices").value = (tx.services || []).join("\n");
+      document.getElementById("inTaxDocs").value = (tx.documents || []).join("\n");
+
+      // System
+      document.getElementById("inAdminPin").value = cfg.adminPin || "2026";
+      document.getElementById("chkCloudEnabled").checked = Boolean(cfg.cloudSync?.enabled);
+      document.getElementById("inFirebaseUrl").value = cfg.cloudSync?.firebaseJsonUrl || "";
+      document.getElementById("inCacheHours").value = cfg.cloudSync?.cacheHours ?? 6;
+
+      updateStatusBadges();
+    }
+
+    function setImgPreview(id, dataUrl) {
+      const el = document.getElementById(id);
+      if (dataUrl) {
+        el.src = dataUrl;
+        el.classList.remove("hidden");
+      } else {
+        el.src = "";
+        el.classList.add("hidden");
+      }
+    }
+
+    // फ़ॉर्म से नया कॉन्फ़िग ऑब्जेक्ट पढ़ना
+    function collectConfigFromForm() {
+      const lines = (val) => val.split("\n").map((s) => s.trim()).filter(Boolean);
+      return {
+        version: cfg?.version || "1.0.0",
+        adminPin: document.getElementById("inAdminPin").value.trim() || "2026",
+        brand: {
+          namePrefix: document.getElementById("inPrefix").value.trim() || "Bro",
+          nameSuffix: document.getElementById("inSuffix").value.trim() || "ducate",
+          subtitle: document.getElementById("inSubtitle").value.trim(),
+          logoDataUrl: cfg?.brand?.logoDataUrl || ""
+        },
+        tagline: document.getElementById("inTagline").value.trim() || "आपकी सफलता ही हमारी खुशी",
+        ownerPhoto: cfg?.ownerPhoto || "",
+        footerAd: {
+          text: document.getElementById("inFooterText").value.trim(),
+          siteUrl: document.getElementById("inFooterSite").value.trim() || "https://apps.broducate.com",
+          phone: document.getElementById("inFooterPhone").value.trim() || "9229081234"
+        },
+        pdfFooterBranding: {
+          enabled: document.getElementById("chkPdfFooterEnabled").checked,
+          brandText: document.getElementById("inPdfBrandText").value.trim() || "Broducate",
+          siteText: document.getElementById("inPdfSiteText").value.trim() || "apps.broducate.com",
+          logoDataUrl: cfg?.pdfFooterBranding?.logoDataUrl || "",
+          opacity: Math.min(1, Math.max(0.2, parseFloat(document.getElementById("inPdfOpacity").value) || 0.85)),
+          fontSizePt: Math.min(14, Math.max(6, parseFloat(document.getElementById("inPdfFontSize").value) || 8))
+        },
+        qrBranding: {
+          showLogo: document.getElementById("chkQrShowLogo").checked,
+          logoText: document.getElementById("inQrLogoText").value.trim() || "Broducate",
+          logoDataUrl: cfg?.qrBranding?.logoDataUrl || "",
+          logoSizeRatio: Math.min(0.28, Math.max(0.14, parseFloat(document.getElementById("inQrRatio").value) || 0.22))
+        },
+        incomeTax: {
+          badge: document.getElementById("inTaxBadge").value.trim(),
+          title: document.getElementById("inTaxTitle").value.trim(),
+          assessmentYear: document.getElementById("inTaxAY").value.trim(),
+          lastDate: document.getElementById("inTaxLastDate").value.trim(),
+          highlightNote: document.getElementById("inTaxNote").value.trim(),
+          phone: document.getElementById("inTaxPhone").value.trim(),
+          whatsapp: document.getElementById("inTaxWhatsapp").value.trim(),
+          officeAddress: document.getElementById("inTaxOffice").value.trim(),
+          services: lines(document.getElementById("inTaxServices").value),
+          documents: lines(document.getElementById("inTaxDocs").value)
+        },
+        cloudSync: {
+          enabled: document.getElementById("chkCloudEnabled").checked,
+          firebaseJsonUrl: document.getElementById("inFirebaseUrl").value.trim(),
+          cacheHours: Math.max(1, parseInt(document.getElementById("inCacheHours").value, 10) || 6)
+        }
+      };
+    }
+
+    // इमेज अपलोड हैंडलर्स
+    document.getElementById("fileOwnerPhoto").addEventListener("change", async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      cfg.ownerPhoto = await compressImageFile(f, 220, 220, true, "image/jpeg", 0.86);
+      document.getElementById("prevOwnerPhoto").src = cfg.ownerPhoto;
+      showToast("✅ पासपोर्ट फोटो तैयार — अब 'लाइव लागू करें' दबाएं");
+    });
+    document.getElementById("clearOwnerPhotoBtn").addEventListener("click", () => {
+      cfg.ownerPhoto = "";
+      document.getElementById("prevOwnerPhoto").src = "";
+      showToast("फोटो हटाया गया");
+    });
+
+    document.getElementById("fileBrandLogo").addEventListener("change", async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      cfg.brand.logoDataUrl = await compressImageFile(f, 320, 120, false, "image/png", 0.92);
+      setImgPreview("prevBrandLogo", cfg.brand.logoDataUrl);
+      showToast("✅ मुख्य लोगो अपलोड हो गया");
+    });
+    document.getElementById("clearBrandLogoBtn").addEventListener("click", () => {
+      cfg.brand.logoDataUrl = "";
+      setImgPreview("prevBrandLogo", "");
+    });
+
+    document.getElementById("filePdfLogo").addEventListener("change", async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      cfg.pdfFooterBranding.logoDataUrl = await compressImageFile(f, 180, 60, false, "image/png", 0.92);
+      setImgPreview("prevPdfLogo", cfg.pdfFooterBranding.logoDataUrl);
+      showToast("✅ PDF फ़ुटर लोगो सेट हो गया");
+    });
+    document.getElementById("clearPdfLogoBtn").addEventListener("click", () => {
+      cfg.pdfFooterBranding.logoDataUrl = "";
+      setImgPreview("prevPdfLogo", "");
+    });
+
+    document.getElementById("fileQrLogo").addEventListener("change", async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      cfg.qrBranding.logoDataUrl = await compressImageFile(f, 240, 240, true, "image/png", 0.92);
+      setImgPreview("prevQrLogo", cfg.qrBranding.logoDataUrl);
+      showToast("✅ QR सेंटर लोगो सेट हो गया");
+    });
+    document.getElementById("clearQrLogoBtn").addEventListener("click", () => {
+      cfg.qrBranding.logoDataUrl = "";
+      setImgPreview("prevQrLogo", "");
+    });
+
+    // लाइव लागू करें
+    document.getElementById("applyLiveBtn").addEventListener("click", () => {
+      cfg = collectConfigFromForm();
+      window.parent?.postMessage({ type: "BRODUCATE_CONFIG_UPDATE", config: cfg }, "*");
+      showToast("✅ बदलाव तुरंत लाइव लागू हो गए!");
+    });
+
+    // config.json डाउनलोड (Pages पर 0 Read/Write अपलोड के लिए)
+    document.getElementById("downloadConfigBtn").addEventListener("click", () => {
+      cfg = collectConfigFromForm();
+      window.parent?.postMessage({ type: "BRODUCATE_CONFIG_UPDATE", config: cfg }, "*");
+      const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "config.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      showToast("📥 config.json डाउनलोड हो गई — इसे Pages पर अपलोड करें");
+    });
+
+    // config.json इम्पोर्ट
+    document.getElementById("importConfigFile").addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          cfg = parsed;
+          populateForm();
+          showToast("✅ config.json इम्पोर्ट हो गई — लागू करने के लिए 'लाइव लागू करें' दबाएं");
+        } catch (err) {
+          showToast("❌ अमान्य JSON फ़ाइल!");
+        }
+      };
+      r.readAsText(f);
+    });
+
+    // डिफ़ॉल्ट रीसेट
+    document.getElementById("resetDefaultBtn").addEventListener("click", () => {
+      if (confirm("क्या आप इस ब्राउज़र के लोकल ओवरराइड हटाकर सर्वर की config.json पुनः लोड करना चाहते हैं?")) {
+        window.parent?.postMessage({ type: "BRODUCATE_CONFIG_RESET" }, "*");
+        showToast("↺ डिफ़ॉल्ट कॉन्फ़िग लोड किया गया");
+      }
+    });
+  </script>
+</body>
+</html>

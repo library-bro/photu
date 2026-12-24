@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>प्रोफेशनल HD QR कोड स्टूडियो | Broducate</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #10b981;
+      --dark: #0f172a;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      min-height: 100vh;
+    }
+
+    .studio-grid {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1.5px solid #e2e8f0;
+    }
+
+    .card-header h2 {
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .hd-badge {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* QR प्रकार टैब्स */
+    .type-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .type-tab {
+      flex: 1;
+      min-width: 92px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: #334155;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+      text-align: center;
+    }
+
+    .type-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.28);
+    }
+
+    .type-pane { display: none; }
+    .type-pane.active { display: block; }
+
+    .field { margin-bottom: 11px; }
+    .field label {
+      display: block;
+      font-size: 0.81rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .color-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 5px 8px;
+      background: #f8fafc;
+    }
+
+    .color-box input[type="color"] {
+      width: 32px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .color-box span {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .section-divider {
+      margin: 14px 0 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #1e293b;
+    }
+
+    .logo-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 15px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.16s;
+    }
+
+    .btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-dark { background: var(--dark); color: #ffffff; }
+    .btn-light { background: #f1f5f9; color: #0f172a; border: 1px solid var(--border); }
+    .btn-sm { padding: 6px 10px; font-size: 0.76rem; border-radius: 7px; }
+
+    /* दायाँ प्रीव्यू पैनल */
+    .preview-card {
+      position: sticky;
+      top: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .preview-stage {
+      width: 100%;
+      background: linear-gradient(145deg, #e2e8f0, #f8fafc);
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 390px;
+      margin-bottom: 14px;
+    }
+
+    #qrPreviewCanvas {
+      max-width: 100%;
+      max-height: 440px;
+      width: auto;
+      height: auto;
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+      background: #ffffff;
+    }
+
+    .meta-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+    }
+
+    .action-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s;
+      z-index: 90;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 960px) {
+      .studio-grid { grid-template-columns: 1fr; }
+      .preview-card { position: static; }
+      .row-3 { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 520px) {
+      body { padding: 10px; }
+      .row-2, .row-3, .action-grid { grid-template-columns: 1fr; }
+      .preview-stage { min-height: 290px; padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="studio-grid">
+    <!-- बायाँ कंट्रोल पैनल -->
+    <div class="card">
+      <div class="card-header">
+        <h2>🔳 प्रोफेशनल HD QR कोड स्टूडियो</h2>
+        <span class="hd-badge">3000px तक अल्ट्रा HD</span>
+      </div>
+
+      <!-- QR प्रकार चुनें -->
+      <div class="type-tabs">
+        <button class="type-tab active" data-type="url">🌐 URL / टेक्स्ट</button>
+        <button class="type-tab" data-type="upi">💳 UPI पेमेंट</button>
+        <button class="type-tab" data-type="wa">💬 WhatsApp</button>
+        <button class="type-tab" data-type="wifi">📶 Wi-Fi</button>
+        <button class="type-tab" data-type="phone">📞 कॉल नंबर</button>
+      </div>
+
+      <!-- 1. URL / टेक्स्ट -->
+      <div id="pane-url" class="type-pane active">
+        <div class="field">
+          <label for="inUrl">वेबसाइट लिंक या कोई भी टेक्स्ट लिखें</label>
+          <textarea id="inUrl" rows="2" placeholder="https://apps.broducate.com">https://apps.broducate.com</textarea>
+        </div>
+      </div>
+
+      <!-- 2. UPI पेमेंट -->
+      <div id="pane-upi" class="type-pane">
+        <div class="row-2">
+          <div class="field">
+            <label for="inUpiId">UPI ID (जैसे shop@okaxis)</label>
+            <input type="text" id="inUpiId" placeholder="9229081234@ybl" />
+          </div>
+          <div class="field">
+            <label for="inUpiName">दुकान / प्राप्तकर्ता का नाम</label>
+            <input type="text" id="inUpiName" placeholder="Broducate Services" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="inUpiAmt">राशि ₹ (वैकल्पिक — खाली रखने पर ग्राहक खुद डाल सकेगा)</label>
+          <input type="number" id="inUpiAmt" min="1" placeholder="उदा. 500" />
+        </div>
+      </div>
+
+      <!-- 3. WhatsApp -->
+      <div id="pane-wa" class="type-pane">
+        <div class="row-2">
+          <div class="field">
+            <label for="inWaNum">मोबाइल नंबर (10 अंक)</label>
+            <input type="text" id="inWaNum" maxlength="12" placeholder="9229081234" />
+          </div>
+          <div class="field">
+            <label for="inWaMsg">ऑटो मैसेज (वैकल्पिक)</label>
+            <input type="text" id="inWaMsg" placeholder="नमस्ते, डॉक्यूमेंट प्रिंट कराना है" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Wi-Fi -->
+      <div id="pane-wifi" class="type-pane">
+        <div class="row-3">
+          <div class="field">
+            <label for="inWifiSsid">Wi-Fi नाम (SSID)</label>
+            <input type="text" id="inWifiSsid" placeholder="Shop_WiFi" />
+          </div>
+          <div class="field">
+            <label for="inWifiPass">पासवर्ड</label>
+            <input type="text" id="inWifiPass" placeholder="12345678" />
+          </div>
+          <div class="field">
+            <label for="inWifiEnc">सुरक्षा</label>
+            <select id="inWifiEnc">
+              <option value="WPA" selected>WPA / WPA2</option>
+              <option value="WEP">WEP</option>
+              <option value="nopass">Open (No Pass)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. फोन नंबर -->
+      <div id="pane-phone" class="type-pane">
+        <div class="field">
+          <label for="inPhoneNum">संपर्क मोबाइल नंबर</label>
+          <input type="text" id="inPhoneNum" maxlength="15" placeholder="+91 9229081234" />
+        </div>
+      </div>
+
+      <!-- आकार, रंग और फ्रेम लेबल -->
+      <div class="section-divider">🎨 बड़ा आकार, रंग और पोस्टर लेबल</div>
+
+      <div class="row-3">
+        <div class="field">
+          <label for="selSize">आउटपुट आकार (Resolution)</label>
+          <select id="selSize">
+            <option value="512">512 × 512 px (वेब)</option>
+            <option value="1024">1024 × 1024 px (HD)</option>
+            <option value="2048" selected>2048 × 2048 px (बड़ा प्रिंट HD)</option>
+            <option value="3000">3000 × 3000 px (अल्ट्रा 4K पोस्टर)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>QR का रंग</label>
+          <div class="color-box">
+            <input type="color" id="qrFgColor" value="#0f172a" />
+            <span id="fgHex">#0F172A</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>बैकग्राउंड रंग</label>
+          <div class="color-box">
+            <input type="color" id="qrBgColor" value="#ffffff" />
+            <span id="bgHex">#FFFFFF</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="inTopTitle">ऊपरी शीर्षक (वैकल्पिक — प्रिंट कार्ड के लिए)</label>
+          <input type="text" id="inTopTitle" placeholder="उदा. SCAN HERE / पेमेंट करें" />
+        </div>
+        <div class="field">
+          <label for="inBottomLabel">निचला टेक्स्ट (वैकल्पिक)</label>
+          <input type="text" id="inBottomLabel" value="apps.broducate.com" placeholder="उदा. apps.broducate.com" />
+        </div>
+      </div>
+
+      <!-- सेंटर लोगो सेटिंग -->
+      <div class="section-divider">🏷️ बीच का लोगो (Auto Broducate Logo)</div>
+      <div class="logo-strip">
+        <label class="check-label">
+          <input type="checkbox" id="chkShowCenterLogo" checked />
+          <span>QR के बीच में लोगो दिखाएँ (Level H सुरक्षित)</span>
+        </label>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button type="button" class="btn btn-light btn-sm" onclick="document.getElementById('customLogoInput').click()">📁 दूसरा लोगो चुनें</button>
+          <button type="button" class="btn btn-light btn-sm" id="resetLogoBtn">↺ Broducate डिफ़ॉल्ट</button>
+          <input type="file" id="customLogoInput" accept="image/*" style="display:none;" />
+        </div>
+      </div>
+
+      <button type="button" id="generateBtn" class="btn btn-primary" style="width:100%; padding:12px; font-size:0.95rem;">
+        ⚡ HD QR कोड जनरेट / अपडेट करें
+      </button>
+    </div>
+
+    <!-- दायाँ बड़ा प्रीव्यू व डाउनलोड पैनल -->
+    <div class="card preview-card">
+      <div class="card-header" style="width:100%;">
+        <h2>🖼️ लाइव HD प्रीव्यू</h2>
+        <span class="hd-badge" id="liveSizeTag">2048 × 2048 px</span>
+      </div>
+
+      <div class="preview-stage">
+        <canvas id="qrPreviewCanvas" width="1024" height="1024"></canvas>
+      </div>
+
+      <div class="meta-bar">
+        <span>✅ Error Correction: <strong>High (30%)</strong></span>
+        <span id="payloadSummary">लेंथ: 25 अक्षर</span>
+      </div>
+
+      <div class="action-grid">
+        <button type="button" id="downloadPngBtn" class="btn btn-success">📥 HD PNG डाउनलोड</button>
+        <button type="button" id="downloadJpgBtn" class="btn btn-primary">📥 HD JPG डाउनलोड</button>
+        <button type="button" id="printQrBtn" class="btn btn-dark">🖨️ सीधा प्रिंट करें</button>
+        <button type="button" id="copyQrBtn" class="btn btn-light">📋 इमेज कॉपी करें</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- छुपा हुआ मैट्रिक्स जनरेटर कंटेनर -->
+  <div id="hiddenQrScratch" style="display:none;"></div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let currentType = "url";
+    let customOverrideLogo = null; // Image object यदि दुकानदार ने अस्थायी कस्टम लोगो चुना हो
+    let dashboardLogoImg = null;   // Image object डैशबोर्ड से
+    let qrBrandCfg = {
+      showLogo: true,
+      logoText: "Broducate",
+      logoDataUrl: "",
+      logoSizeRatio: 0.22
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._tm);
+      t._tm = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function loadLogoImage(src) {
+      return new Promise((resolve) => {
+        if (!src) return resolve(null);
+        const im = new Image();
+        im.onload = () => resolve(im);
+        im.onerror = () => resolve(null);
+        im.src = src;
+      });
+    }
+
+    async function applyMasterConfig(cfg) {
+      if (!cfg) return;
+      const qb = cfg.qrBranding || {};
+      qrBrandCfg = {
+        showLogo: qb.showLogo !== false,
+        logoText: qb.logoText || "Broducate",
+        logoDataUrl: qb.logoDataUrl || cfg.brand?.logoDataUrl || "",
+        logoSizeRatio: Math.min(0.26, Math.max(0.15, Number(qb.logoSizeRatio) || 0.22))
+      };
+      document.getElementById("chkShowCenterLogo").checked = qrBrandCfg.showLogo;
+      dashboardLogoImg = await loadLogoImage(qrBrandCfg.logoDataUrl);
+      renderHDQR();
+    }
+
+    window.addEventListener("message", (event) => {
+      if (event.data && event.data.type === "BRODUCATE_CONFIG_SYNC" && event.data.config) {
+        applyMasterConfig(event.data.config);
+      }
+    });
+
+    // QR प्रकार टैब्स
+    document.querySelectorAll(".type-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".type-tab").forEach((t) => t.classList.remove("active"));
+        document.querySelectorAll(".type-pane").forEach((p) => p.classList.remove("active"));
+        tab.classList.add("active");
+        currentType = tab.dataset.type;
+        document.getElementById("pane-" + currentType).classList.add("active");
+        renderHDQR();
+      });
+    });
+
+    function buildPayloadString() {
+      if (currentType === "url") {
+        return document.getElementById("inUrl").value.trim() || "https://apps.broducate.com";
+      }
+      if (currentType === "upi") {
+        const pa = document.getElementById("inUpiId").value.trim();
+        const pn = document.getElementById("inUpiName").value.trim() || "Merchant";
+        const am = document.getElementById("inUpiAmt").value.trim();
+        if (!pa) return "https://apps.broducate.com";
+        let str = `upi://pay?pa=${encodeURIComponent(pa)}&pn=${encodeURIComponent(pn)}&cu=INR`;
+        if (am && Number(am) > 0) str += `&am=${encodeURIComponent(am)}`;
+        return str;
+      }
+      if (currentType === "wa") {
+        const raw = document.getElementById("inWaNum").value.replace(/[^\d]/g, "");
+        if (!raw) return "https://apps.broducate.com";
+        const num = raw.length === 10 ? "91" + raw : raw;
+        const msg = document.getElementById("inWaMsg").value.trim();
+        return `https://wa.me/${num}` + (msg ? `?text=${encodeURIComponent(msg)}` : "");
+      }
+      if (currentType === "wifi") {
+        const ssid = document.getElementById("inWifiSsid").value.trim();
+        const pass = document.getElementById("inWifiPass").value.trim();
+        const enc = document.getElementById("inWifiEnc").value;
+        if (!ssid) return "https://apps.broducate.com";
+        return `WIFI:T:${enc};S:${ssid};P:${pass};;`;
+      }
+      if (currentType === "phone") {
+        const ph = document.getElementById("inPhoneNum").value.trim();
+        return ph ? `tel:${ph.replace(/\s+/g, "")}` : "tel:9229081234";
+      }
+      return "https://apps.broducate.com";
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    // मैट्रिक्स से किसी भी बड़े आकार (512 से 3000px) पर शार्प कैनवास रेंडरिंग
+    function buildFullResCanvas(targetSize) {
+      const payload = buildPayloadString();
+      const fg = document.getElementById("qrFgColor").value;
+      const bg = document.getElementById("qrBgColor").value;
+      const topTitle = document.getElementById("inTopTitle").value.trim();
+      const bottomLabel = document.getElementById("inBottomLabel").value.trim();
+      const showLogo = document.getElementById("chkShowCenterLogo").checked;
+
+      // QR मैट्रिक्स प्राप्त करें (Level H = 30% एरर टॉलरेंस, बीच के लोगो के लिए सुरक्षित)
+    const scratch = document.getElementById("hiddenQrScratch");
+      scratch.innerHTML = "";
+      let qr;
+      try {
+        qr = new QRCode(scratch, {
+          text: payload, width: 256, height: 256,
+          colorDark: fg, colorLight: bg, correctLevel: QRCode.CorrectLevel.H
+        });
+      } catch (_) {
+        scratch.innerHTML = "";
+        try {
+          qr = new QRCode(scratch, {
+            text: payload, width: 256, height: 256,
+            colorDark: fg, colorLight: bg, correctLevel: QRCode.CorrectLevel.M
+          });
+          showToast("ℹ️ टेक्स्ट लंबा होने के कारण QR को Medium एरर मोड में बनाया गया");
+        } catch (err2) {
+          showToast("⚠️ टेक्स्ट QR की सीमा से बहुत बड़ा है, कृपया छोटा करें!");
+          return { canvas: document.getElementById("qrPreviewCanvas"), payload };
+        }
+      }
+      const qrModel = qr._oQRCode;
+      const topExtra = topTitle ? Math.round(targetSize * 0.11) : 0;
+      const bottomExtra = bottomLabel ? Math.round(targetSize * 0.1) : 0;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = targetSize;
+      canvas.height = targetSize + topExtra + bottomExtra;
+      const ctx = canvas.getContext("2d");
+
+      // बैकग्राउंड भरें
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // ऊपरी शीर्षक
+      if (topTitle) {
+        ctx.fillStyle = fg;
+        ctx.font = `900 ${Math.round(targetSize * 0.052)}px 'Segoe UI', 'Noto Sans Devanagari', sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(topTitle, canvas.width / 2, topExtra * 0.58, canvas.width * 0.9);
+      }
+
+      // QR मॉड्यूल एरिया (Quiet Zone के साथ)
+      const pad = Math.round(targetSize * 0.065);
+      const qrBoxSize = targetSize - pad * 2;
+      const qrStartX = pad;
+      const qrStartY = topExtra + pad;
+
+      if (qrModel && typeof qrModel.getModuleCount === "function") {
+        const count = qrModel.getModuleCount();
+        const cell = qrBoxSize / count;
+        ctx.fillStyle = fg;
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (qrModel.isDark(r, c)) {
+              const x = Math.floor(qrStartX + c * cell);
+              const y = Math.floor(qrStartY + r * cell);
+              const w = Math.ceil(qrStartX + (c + 1) * cell) - x;
+              const h = Math.ceil(qrStartY + (r + 1) * cell) - y;
+              ctx.fillRect(x, y, w, h);
+            }
+          }
+        }
+      } else {
+        const srcEl = scratch.querySelector("canvas") || scratch.querySelector("img");
+        if (srcEl) {
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(srcEl, qrStartX, qrStartY, qrBoxSize, qrBoxSize);
+        }
+      }
+
+      // बीच में Broducate लोगो प्लेट
+      if (showLogo) {
+        const ratio = qrBrandCfg.logoSizeRatio || 0.22;
+        const logoBox = Math.round(qrBoxSize * ratio);
+        const lx = Math.round(qrStartX + (qrBoxSize - logoBox) / 2);
+        const ly = Math.round(qrStartY + (qrBoxSize - logoBox) / 2);
+        const framePad = Math.round(logoBox * 0.12);
+        const radius = Math.round(logoBox * 0.2);
+
+        // सफेद सुरक्षित बैकप्लेट + सूक्ष्म बॉर्डर
+        ctx.save();
+        drawRoundRect(ctx, lx - framePad, ly - framePad, logoBox + framePad * 2, logoBox + framePad * 2, radius);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.lineWidth = Math.max(2, Math.round(targetSize * 0.004));
+        ctx.strokeStyle = "#2563eb";
+        ctx.stroke();
+
+        const activeLogoImg = customOverrideLogo || dashboardLogoImg;
+        if (activeLogoImg) {
+          ctx.save();
+          drawRoundRect(ctx, lx, ly, logoBox, logoBox, Math.round(radius * 0.7));
+          ctx.clip();
+          const imgRatio = Math.min(logoBox / activeLogoImg.width, logoBox / activeLogoImg.height);
+          const dw = activeLogoImg.width * imgRatio;
+          const dh = activeLogoImg.height * imgRatio;
+          ctx.drawImage(activeLogoImg, lx + (logoBox - dw) / 2, ly + (logoBox - dh) / 2, dw, dh);
+          ctx.restore();
+        } else {
+          // स्टाइलिश Broducate इनबिल्ट लोगो बैज (इमेज न होने पर)
+          drawRoundRect(ctx, lx, ly, logoBox, logoBox, Math.round(radius * 0.7));
+          const grad = ctx.createLinearGradient(lx, ly, lx + logoBox, ly + logoBox);
+          grad.addColorStop(0, "#0f172a");
+          grad.addColorStop(1, "#1d4ed8");
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          const label = qrBrandCfg.logoText || "Broducate";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = "#ffffff";
+          ctx.font = `900 ${Math.round(logoBox * 0.44)}px 'Arial Black', Arial, sans-serif`;
+          ctx.fillText("B", lx + logoBox / 2, ly + logoBox * 0.42);
+
+          ctx.fillStyle = "#93c5fd";
+          ctx.font = `800 ${Math.round(logoBox * 0.16)}px 'Segoe UI', Arial, sans-serif`;
+          ctx.fillText(label.toUpperCase(), lx + logoBox / 2, ly + logoBox * 0.78, logoBox * 0.88);
+        }
+        ctx.restore();
+      }
+
+      // निचला लेबल
+      if (bottomLabel) {
+        ctx.fillStyle = fg;
+        ctx.font = `800 ${Math.round(targetSize * 0.042)}px 'Segoe UI', 'Noto Sans Devanagari', sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(bottomLabel, canvas.width / 2, topExtra + targetSize + bottomExtra * 0.45, canvas.width * 0.9);
+      }
+
+      return { canvas, payload };
+    }
+
+    function renderHDQR() {
+      const outSize = parseInt(document.getElementById("selSize").value, 10) || 2048;
+      // प्रीव्यू को तेज़ रखने हेतु 900px पर रेंडर, डाउनलोड पर पूरा चुना हुआ आउटपुट साइज
+      const { canvas, payload } = buildFullResCanvas(Math.min(outSize, 900));
+      const preview = document.getElementById("qrPreviewCanvas");
+      preview.width = canvas.width;
+      preview.height = canvas.height;
+      preview.getContext("2d").drawImage(canvas, 0, 0);
+
+      document.getElementById("liveSizeTag").textContent = `${outSize} × ${outSize} px`;
+      document.getElementById("payloadSummary").textContent = `डेटा लेंथ: ${payload.length} अक्षर`;
+      document.getElementById("fgHex").textContent = document.getElementById("qrFgColor").value.toUpperCase();
+      document.getElementById("bgHex").textContent = document.getElementById("qrBgColor").value.toUpperCase();
+    }
+
+    function downloadQR(format) {
+      const outSize = parseInt(document.getElementById("selSize").value, 10) || 2048;
+      const { canvas } = buildFullResCanvas(outSize);
+      const mime = format === "jpg" ? "image/jpeg" : "image/png";
+      const link = document.createElement("a");
+      link.download = `Broducate_QR_${outSize}px.${format}`;
+      link.href = canvas.toDataURL(mime, 0.98);
+      link.click();
+      showToast(`✅ ${outSize}×${outSize} px HD ${format.toUpperCase()} डाउनलोड शुरू!`);
+    }
+
+    function printQR() {
+      const outSize = parseInt(document.getElementById("selSize").value, 10) || 2048;
+      const { canvas } = buildFullResCanvas(Math.min(outSize, 2048));
+      const dataUrl = canvas.toDataURL("image/png");
+      const w = window.open("", "_blank");
+      if (!w) { showToast("कृपया प्रिंट के लिए पॉप-अप Allow करें!"); return; }
+      w.document.write(`
+        <html><head><title>Print QR - Broducate</title>
+        <style>
+          body { margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; background: #fff; }
+          img { max-width: 90vw; max-height: 92vh; object-fit: contain; }
+        </style></head>
+        <body><img src="${dataUrl}" onload="setTimeout(()=>{window.print(); window.close();}, 350);" /></body></html>
+      `);
+      w.document.close();
+    }
+
+    async function copyQRToClipboard() {
+      try {
+        const { canvas } = buildFullResCanvas(1024);
+        const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+        showToast("✅ HD QR इमेज क्लिपबोर्ड पर कॉपी हो गई!");
+      } catch (_) {
+        showToast("कॉपी सपोर्ट नहीं है — कृपया PNG डाउनलोड बटन उपयोग करें।");
+      }
+    }
+
+    // इवेंट्स
+    ["inUrl", "inUpiId", "inUpiName", "inUpiAmt", "inWaNum", "inWaMsg", "inWifiSsid", "inWifiPass", "inWifiEnc", "inPhoneNum", "selSize", "qrFgColor", "qrBgColor", "inTopTitle", "inBottomLabel", "chkShowCenterLogo"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("input", renderHDQR);
+      if (el) el.addEventListener("change", renderHDQR);
+    });
+
+    document.getElementById("customLogoInput").addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = async () => {
+        customOverrideLogo = await loadLogoImage(r.result);
+        document.getElementById("chkShowCenterLogo").checked = true;
+        renderHDQR();
+        showToast("✅ कस्टम सेंटर लोगो लागू किया गया!");
+      };
+      r.readAsDataURL(f);
+      e.target.value = "";
+    });
+
+    document.getElementById("resetLogoBtn").addEventListener("click", () => {
+      customOverrideLogo = null;
+      document.getElementById("chkShowCenterLogo").checked = true;
+      renderHDQR();
+      showToast("↺ Broducate डिफ़ॉल्ट लोगो बहाल किया गया");
+    });
+
+    document.getElementById("generateBtn").addEventListener("click", () => {
+      renderHDQR();
+      showToast("✅ HD QR कोड अपडेट हो गया!");
+    });
+    document.getElementById("downloadPngBtn").addEventListener("click", () => downloadQR("png"));
+    document.getElementById("downloadJpgBtn").addEventListener("click", () => downloadQR("jpg"));
+    document.getElementById("printQrBtn").addEventListener("click", printQR);
+    document.getElementById("copyQrBtn").addEventListener("click", copyQRToClipboard);
+
+    window.addEventListener("DOMContentLoaded", () => {
+      try {
+        if (window.parent && window.parent.BRODUCATE_SUITE) {
+          applyMasterConfig(window.parent.BRODUCATE_SUITE.getConfig());
+        }
+      } catch (_) {}
+      window.parent?.postMessage({ type: "BRODUCATE_REQUEST_CONFIG" }, "*");
+      renderHDQR();
+    });
+  </script>
+</body>
+</html>

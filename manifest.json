@@ -1,0 +1,59 @@
+{
+  "name": "Broducate फोटोकॉपी शॉप वर्कर सूट",
+  "short_name": "Broducate Shop",
+  "description": "पासपोर्ट फोटो 8K, PVC कार्ड, PDF स्टूडियो, HD QR, WhatsApp फोटो क्लीनर, ID कार्ड A4, सरकारी फॉर्म रिसाइज़र, PDF अनलॉक और हिंदी फॉन्ट कन्वर्टर।",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "lang": "hi",
+  "categories": ["productivity", "utilities", "business"],
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "पासपोर्ट फोटो 8K",
+      "short_name": "Passport 8K",
+      "url": "./index.html#passport-8k",
+      "icons": [{ "src": "./assets/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "PVC कार्ड स्टूडियो",
+      "short_name": "PVC Card",
+      "url": "./index.html#pvc-card",
+      "icons": [{ "src": "./assets/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "WhatsApp फोटो क्लीनर",
+      "short_name": "WA Cleaner",
+      "url": "./index.html#wa-cleaner",
+      "icons": [{ "src": "./assets/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "डायरेक्ट WhatsApp चैट",
+      "short_name": "WA Direct",
+      "url": "./index.html#wa-direct",
+      "icons": [{ "src": "./assets/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

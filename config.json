@@ -1,0 +1,59 @@
+{
+  "version": "1.0.0",
+  "adminPin": "2026",
+  "brand": {
+    "namePrefix": "Bro",
+    "nameSuffix": "ducate",
+    "subtitle": "फोटोकॉपी शॉप वर्कर सूट",
+    "logoDataUrl": ""
+  },
+  "tagline": "आपकी सफलता ही हमारी खुशी",
+  "ownerPhoto": "",
+  "footerAd": {
+    "text": "*आपके काम की ऐप्स, भरोसेमंद साईट apps.broducate.com   संपर्क करें 9229081234",
+    "siteUrl": "https://apps.broducate.com",
+    "phone": "9229081234"
+  },
+  "pdfFooterBranding": {
+    "enabled": false,
+    "brandText": "Broducate",
+    "siteText": "apps.broducate.com",
+    "logoDataUrl": "",
+    "opacity": 0.85,
+    "fontSizePt": 8
+  },
+  "qrBranding": {
+    "showLogo": true,
+    "logoText": "Broducate",
+    "logoDataUrl": "",
+    "logoSizeRatio": 0.22
+  },
+  "incomeTax": {
+    "badge": "ITR फाइलिंग सेवा",
+    "title": "इनकम टैक्स रिटर्न (ITR) एवं पैन/टैक्स परामर्श",
+    "assessmentYear": "AY 2026-27 (FY 2025-26)",
+    "lastDate": "31 जुलाई 2026",
+    "highlightNote": "समय पर ITR फाइल करें और लेट फीस (₹1,000 से ₹5,000) से बचें।",
+    "phone": "9229081234",
+    "whatsapp": "919229081234",
+    "officeAddress": "Broducate डिजिटल सेवा केंद्र",
+    "services": [
+      "वेतनभोगी (Salaried) ITR-1 फाइलिंग",
+      "व्यापारी एवं दुकानदार (Business) ITR-3 / ITR-4",
+      "TDS रिफंड एवं फॉर्म 16 मिलान",
+      "नया PAN कार्ड, सुधार एवं आधार लिंकिंग",
+      "GST रजिस्ट्रेशन एवं मासिक रिटर्न सहायता"
+    ],
+    "documents": [
+      "पैन कार्ड एवं आधार कार्ड",
+      "बैंक स्टेटमेंट (1 अप्रैल से 31 मार्च तक)",
+      "फॉर्म 16 / सैलरी स्लिप (यदि लागू हो)",
+      "आधार से लिंक मोबाइल नंबर (OTP हेतु)"
+    ]
+  },
+  "cloudSync": {
+    "enabled": false,
+    "firebaseJsonUrl": "",
+    "cacheHours": 6
+  }
+}

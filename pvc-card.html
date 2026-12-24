@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Broducate - PVC Card Studio</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- PDF.js Engine -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    </script>
+
+    <style id="pagePrintStyle">
+        @media print {
+            @page { size: 4in 6in portrait; margin: 0; }
+        }
+    </style>
+
+    <style>
+        :root {
+            --cr80-w: 85.6mm;
+            --cr80-h: 54.0mm;
+        }
+
+        .cr80-box {
+            width: var(--cr80-w);
+            height: var(--cr80-h);
+            border-radius: 3.18mm;
+            box-sizing: border-box;
+        }
+
+        canvas {
+            image-rendering: -webkit-optimize-contrast;
+            image-rendering: crisp-edges;
+            touch-action: none;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            margin: 0;
+            padding: 0;
+        }
+
+        .hidden { display: none !important; }
+
+        .pvc-grid-shell {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 16px;
+            max-width: 1850px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 14px;
+            align-items: start;
+        }
+
+        @media (max-width: 1180px) {
+            .pvc-grid-shell {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media print {
+            html, body {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print { display: none !important; }
+            .pvc-grid-shell {
+                display: block !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            #previewWrapper {
+                background: transparent !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                max-height: none !important;
+                min-height: 0 !important;
+                overflow: visible !important;
+                box-shadow: none !important;
+            }
+            .print-sheet-wrapper {
+                display: block !important;
+                position: absolute !important;
+                left: 0 !important;
+                top: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+                transform: none !important;
+                background: white !important;
+            }
+            .sheet-card-slot {
+                box-shadow: none !important;
+                page-break-inside: avoid;
+            }
+        }
+
+        #custom-toast {
+            visibility: hidden;
+            min-width: 260px;
+            background-color: #0f172a;
+            color: #fff;
+            text-align: center;
+            border-radius: 999px;
+            padding: 10px 18px;
+            position: fixed;
+            z-index: 10000;
+            left: 50%;
+            bottom: 24px;
+            transform: translateX(-50%);
+            font-size: 0.85rem;
+            font-weight: 600;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+            opacity: 0;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+        #custom-toast.show {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans select-none">
+
+    <div id="custom-toast"></div>
+
+    <div class="pvc-grid-shell">
+
+        <!-- LEFT PANEL: CARD EDITOR -->
+        <div class="no-print bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col gap-3.5 min-w-0">
+
+            <div class="flex flex-wrap justify-between items-center border-b border-slate-200 pb-2.5 gap-2">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-sm font-black tracking-wide text-slate-900">🪪 PVC कार्ड स्टूडियो HD</h2>
+                        <span class="bg-blue-600 text-white font-black px-2 py-0.5 rounded text-[10px] tracking-wider">CR-80 • 85.6×54mm</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-0.5">माउस/उंगली से ड्रैग कर खिसकाएं • माउस व्हील से ज़ूम इन/आउट करें</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="document.getElementById('fileInput').click()" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow cursor-pointer">
+                        📁 Upload PDF / Image
+                    </button>
+                    <input type="file" id="fileInput" accept="application/pdf,image/*" class="hidden" onchange="handleIncomingFile(event)">
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-1.5 text-xs">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] font-bold text-slate-500 mr-0.5">मोड:</span>
+                    <button onclick="setModeAadhaarBottom()" class="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-lg font-bold transition shadow-sm text-[11px] cursor-pointer">⚡ ई-आधार स्प्लिट</button>
+                    <button onclick="setModeFullCard('front')" class="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 rounded-lg font-bold transition shadow-sm text-[11px] cursor-pointer">📇 फुल (Front)</button>
+                    <button onclick="setModeFullCard('back')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 rounded-lg font-bold transition text-[11px] cursor-pointer">📇 फुल (Back)</button>
+                    <button onclick="swapActiveSides()" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-lg font-semibold transition text-[11px] cursor-pointer">⇄ Swap</button>
+                </div>
+                <span id="sourceTypeBadge" class="text-[10px] bg-blue-50 text-blue-700 font-bold px-2.5 py-1 rounded-full">फाइल का इंतज़ार...</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 justify-items-center bg-slate-50 p-3 rounded-xl border border-slate-200">
+
+                <!-- FRONT CANVAS -->
+                <div class="flex flex-col items-center gap-1.5 w-full">
+                    <div class="flex justify-between items-center w-full px-1">
+                        <span class="text-xs font-black text-slate-700 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-blue-600 inline-block"></span> FRONT SIDE
+                        </span>
+                        <div class="flex items-center gap-1">
+                            <button onclick="rotateSide('front', 90)" class="px-2 py-0.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded text-[11px] font-bold cursor-pointer">↻ 90°</button>
+                            <button onclick="resetSideTransform('front')" class="text-[10px] text-slate-500 hover:text-slate-800 ml-1 cursor-pointer">↺ Reset</button>
+                        </div>
+                    </div>
+                    <div class="relative bg-white shadow-md rounded-lg overflow-hidden border-2 border-slate-300 hover:border-blue-500 transition-all cursor-grab active:cursor-grabbing w-full flex items-center justify-center p-0.5">
+                        <canvas id="frontCanvas" width="500" height="315" class="w-full h-auto max-w-[290px] aspect-[85.6/54] block"></canvas>
+                    </div>
+                    <span class="text-[10px] font-semibold text-slate-400">ATM CR-80 • 85.6 × 54.0 mm</span>
+                </div>
+
+                <!-- BACK CANVAS -->
+                <div class="flex flex-col items-center gap-1.5 w-full">
+                    <div class="flex justify-between items-center w-full px-1">
+                        <span class="text-xs font-black text-slate-700 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-600 inline-block"></span> BACK SIDE
+                        </span>
+                        <div class="flex items-center gap-1">
+                            <button onclick="rotateSide('back', 90)" class="px-2 py-0.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded text-[11px] font-bold cursor-pointer">↻ 90°</button>
+                            <button onclick="resetSideTransform('back')" class="text-[10px] text-slate-500 hover:text-slate-800 ml-1 cursor-pointer">↺ Reset</button>
+                        </div>
+                    </div>
+                    <div class="relative bg-white shadow-md rounded-lg overflow-hidden border-2 border-slate-300 hover:border-emerald-500 transition-all cursor-grab active:cursor-grabbing w-full flex items-center justify-center p-0.5">
+                        <canvas id="backCanvas" width="500" height="315" class="w-full h-auto max-w-[290px] aspect-[85.6/54] block"></canvas>
+                    </div>
+                    <span class="text-[10px] font-semibold text-slate-400">ATM CR-80 • 85.6 × 54.0 mm</span>
+                </div>
+
+            </div>
+
+            <!-- सूक्ष्म नियंत्रण -->
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-1.5">
+                    <span class="font-bold text-slate-600 text-[11px]">सूक्ष्म नियंत्रण:</span>
+                    <button onclick="setActiveSide('front')" id="btnTargetFront" class="px-2.5 py-1 bg-blue-600 text-white rounded font-bold text-[11px] shadow-sm cursor-pointer">Front</button>
+                    <button onclick="setActiveSide('back')" id="btnTargetBack" class="px-2.5 py-1 bg-slate-200 text-slate-700 rounded font-bold text-[11px] cursor-pointer">Back</button>
+                </div>
+
+                <div class="flex items-center gap-2.5">
+                    <div class="flex items-center gap-1">
+                        <button onclick="nudge(activeSide, -1, 0)" class="w-7 h-7 bg-white text-slate-800 rounded border border-slate-300 font-bold text-xs shadow-sm flex items-center justify-center cursor-pointer">←</button>
+                        <div class="flex flex-col gap-0.5">
+                            <button onclick="nudge(activeSide, 0, -1)" class="w-7 h-5 bg-white text-slate-800 rounded border border-slate-300 font-bold text-[10px] shadow-sm flex items-center justify-center cursor-pointer">↑</button>
+                            <button onclick="nudge(activeSide, 0, 1)" class="w-7 h-5 bg-white text-slate-800 rounded border border-slate-300 font-bold text-[10px] shadow-sm flex items-center justify-center cursor-pointer">↓</button>
+                        </div>
+                        <button onclick="nudge(activeSide, 1, 0)" class="w-7 h-7 bg-white text-slate-800 rounded border border-slate-300 font-bold text-xs shadow-sm flex items-center justify-center cursor-pointer">→</button>
+                    </div>
+                    <div class="h-5 w-px bg-slate-300"></div>
+                    <div class="flex items-center gap-1">
+                        <button onclick="zoom(activeSide, 0.005)" class="w-7 h-7 bg-white text-slate-800 rounded border border-slate-300 font-bold text-sm shadow-sm flex items-center justify-center cursor-pointer">+</button>
+                        <button onclick="zoom(activeSide, -0.005)" class="w-7 h-7 bg-white text-slate-800 rounded border border-slate-300 font-bold text-sm shadow-sm flex items-center justify-center cursor-pointer">-</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- शीट पर जोड़ने के बटन -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                <button onclick="addPairToSheet()" class="py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition shadow flex items-center justify-center gap-1 cursor-pointer">+ Pair (Front+Back)</button>
+                <button onclick="addSingleCardToSheet('front')" class="py-2.5 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-bold transition shadow flex items-center justify-center gap-1 cursor-pointer">+ Front Only</button>
+                <button onclick="addSingleCardToSheet('back')" class="py-2.5 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-bold transition shadow flex items-center justify-center gap-1 cursor-pointer">+ Back Only</button>
+                <button onclick="addDoubleCopyToSheet()" class="py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition shadow flex items-center justify-center gap-1 cursor-pointer">👥 Double Copy</button>
+            </div>
+
+            <div class="flex gap-2">
+                <button onclick="fillWholeSheet()" class="flex-1 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-bold transition shadow cursor-pointer">⚡ Fill Sheet (पूरी शीट भरें)</button>
+                <button onclick="clearSheetSlots()" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold transition shadow cursor-pointer">Clear Sheet</button>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL: SHEET PREVIEW & PRINT -->
+        <div class="flex flex-col gap-3.5 min-w-0">
+
+            <div class="no-print bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex-1 min-w-[210px]">
+                    <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">SELECT PAPER / MODE</label>
+                    <select id="layoutSelect" onchange="changeLayout()" class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-xs font-bold rounded-lg px-3 py-2">
+                        <option value="direct_2jpg">ATM साइज़ 2 फोटो (Front + Back)</option>
+                        <option value="4x6_center" selected>4×6 शीट - 2 कार्ड</option>
+                        <option value="4x6_grid">4×6 शीट - 4 कार्ड</option>
+                        <option value="a4_10">A4 शीट - 10 कार्ड</option>
+                        <optgroup label="व्यावसायिक प्रिंटर ट्रे (PVC Trays)">
+                            <option value="epson_tray_1">Epson PVC Tray 1</option>
+                            <option value="epson_tray_2">Epson PVC Tray 2</option>
+                            <option value="canon_tray">Canon Pixma G-Series</option>
+                        </optgroup>
+                        <optgroup label="A5 हाफ शीट">
+                            <option value="a5_sheet">A5 शीट - 2 कार्ड</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div class="flex items-center gap-1.5 text-xs bg-slate-50 p-2 rounded-lg border border-slate-200">
+                    <span class="font-bold text-slate-600">Offset:</span>
+                    <label class="flex items-center gap-1 font-semibold">T: <input type="number" id="offTop" value="0" step="0.5" onchange="renderSheetPreview()" class="w-12 px-1 py-0.5 bg-white border border-slate-300 rounded text-center text-xs"></label>
+                    <label class="flex items-center gap-1 font-semibold">L: <input type="number" id="offLeft" value="0" step="0.5" onchange="renderSheetPreview()" class="w-12 px-1 py-0.5 bg-white border border-slate-300 rounded text-center text-xs"></label>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button id="btnDownloadSheet" onclick="handleMasterDownload()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition flex items-center gap-1 shadow cursor-pointer">📥 Download Sheet</button>
+                    <button onclick="printPhotos()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-bold transition flex items-center gap-1 shadow cursor-pointer">🖨️ Print</button>
+                </div>
+            </div>
+
+            <div class="no-print flex justify-between items-center px-1 text-xs text-slate-500">
+                <div class="flex items-center gap-1.5">
+                    <span class="font-bold text-slate-600">प्रिव्यू ज़ूम:</span>
+                    <button onclick="adjustZoom(-0.1)" class="w-6 h-6 bg-white border border-slate-300 rounded font-bold text-xs cursor-pointer">-</button>
+                    <span id="zoomLabel" class="font-mono text-[11px] w-10 text-center font-bold">100%</span>
+                    <button onclick="adjustZoom(0.1)" class="w-6 h-6 bg-white border border-slate-300 rounded font-bold text-xs cursor-pointer">+</button>
+                    <button onclick="resetZoom()" class="px-2 py-0.5 bg-slate-200 rounded text-[10px] font-semibold cursor-pointer">Reset</button>
+                </div>
+                <span class="font-mono bg-slate-200 px-2 py-0.5 rounded text-[11px] font-bold" id="paperDimTag">4×6 in (101.6 × 152.4 mm)</span>
+            </div>
+
+            <div id="previewWrapper" class="bg-slate-300/80 p-5 rounded-2xl flex justify-center overflow-auto max-h-[820px] min-h-[560px] shadow-inner">
+                <div id="sheetSurface" class="print-sheet-wrapper bg-white shadow-2xl transition-transform duration-75 origin-top relative"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- पासवर्ड मॉडल (ई-आधार / लॉक्ड PDF हेतु) -->
+    <div id="pwdModal" class="no-print fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white max-w-sm w-full rounded-2xl shadow-2xl border border-slate-200 p-6 space-y-4">
+            <h3 class="text-base font-bold text-slate-900">🔒 PDF पासवर्ड दर्ज करें</h3>
+            <p class="text-xs text-slate-500">नाम के पहले 4 अक्षर (CAPITAL) + जन्म वर्ष (YYYY)</p>
+            <input type="password" id="pdfPasswordInput" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm font-semibold uppercase tracking-wider" placeholder="उदा. RAMA1985">
+            <p id="pwdError" class="text-xs text-rose-600 font-semibold hidden">गलत पासवर्ड! कृपया सही पासवर्ड दर्ज करें।</p>
+            <div class="flex justify-end gap-2">
+                <button onclick="document.getElementById('pwdModal').classList.add('hidden')" class="px-3 py-1.5 bg-slate-200 text-slate-700 rounded text-xs font-bold cursor-pointer">रद्द</button>
+                <button onclick="submitPassword()" class="px-4 py-1.5 bg-blue-600 text-white rounded text-xs font-bold cursor-pointer">खोलें</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT MASTER ENGINE (CR-80 सटीक अनुपात व 300 DPI आउटपुट अपरिवर्तित) -->
+    <script>
+        const CR80_W_MM = 85.6;
+        const CR80_H_MM = 54.0;
+        const CR80_RATIO = CR80_W_MM / CR80_H_MM;
+
+        function showToast(msg) {
+            const t = document.getElementById("custom-toast");
+            t.innerText = msg;
+            t.className = "show";
+            clearTimeout(t._tm);
+            t._tm = setTimeout(() => { t.className = ""; }, 3000);
+        }
+
+        const layouts = {
+            'direct_2jpg': { name: 'Direct 2 JPG Download (Front & Back)', w_mm: 101.6, h_mm: 65.0, capacity: 2, rotate: false, type: 'direct_2jpg' },
+            '4x6_center':  { name: '4×6 शीट - 2 कार्ड', w_mm: 101.6, h_mm: 152.4, capacity: 2, rotate: false, type: 'center_stack' },
+            '4x6_grid':    { name: '4×6 शीट - 4 कार्ड', w_mm: 101.6, h_mm: 152.4, capacity: 4, rotate: true,  type: 'grid_rot' },
+            'a4_10':       { name: 'A4 शीट - 10 कार्ड', w_mm: 210.0, h_mm: 297.0, capacity: 10, rotate: false, type: 'a4_top_stack' },
+            'epson_tray_1':{ name: 'Epson Tray 1', w_mm: 130.0, h_mm: 247.0, capacity: 2, rotate: false, type: 'epson_tray_1' },
+            'epson_tray_2':{ name: 'Epson Tray 2', w_mm: 130.0, h_mm: 247.0, capacity: 2, rotate: false, type: 'epson_tray_2' },
+            'canon_tray':  { name: 'Canon Tray', w_mm: 130.0, h_mm: 247.0, capacity: 2, rotate: false, type: 'canon_tray' },
+            'a5_sheet':    { name: 'A5 शीट', w_mm: 148.0, h_mm: 210.0, capacity: 2, rotate: false, type: 'a5_center' }
+        };
+
+        let sourceCanvases = [];
+        let passwordCallback = null;
+        let activeSide = 'front';
+        let states = {
+            front: { pageIdx: 0, imgX: 0, imgY: 0, scale: 1.0, rotation: 0 },
+            back:  { pageIdx: 0, imgX: 0, imgY: 0, scale: 1.0, rotation: 0 }
+        };
+        let activeCardData = { front: null, front_rot: null, back: null, back_rot: null };
+        let sheetCards = [];
+        let currentZoom = 1.0;
+
+        const frontCanvas = document.getElementById('frontCanvas');
+        const backCanvas = document.getElementById('backCanvas');
+        const fCtx = frontCanvas.getContext('2d');
+        const bCtx = backCanvas.getContext('2d');
+
+        window.onload = () => {
+            initMouseEvents('front', frontCanvas);
+            initMouseEvents('back', backCanvas);
+            changeLayout();
+            document.getElementById('pdfPasswordInput').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') submitPassword();
+            });
+        };
+
+        function initMouseEvents(side, cv) {
+            let isDragging = false, startX = 0, startY = 0;
+
+            const startPt = (clientX, clientY) => {
+                isDragging = true;
+                setActiveSide(side);
+                const rect = cv.getBoundingClientRect();
+                startX = (clientX - rect.left) * (cv.width / rect.width) - states[side].imgX;
+                startY = (clientY - rect.top) * (cv.height / rect.height) - states[side].imgY;
+                cv.style.cursor = 'grabbing';
+            };
+
+            const movePt = (clientX, clientY) => {
+                if (!isDragging) return;
+                const rect = cv.getBoundingClientRect();
+                states[side].imgX = (clientX - rect.left) * (cv.width / rect.width) - startX;
+                states[side].imgY = (clientY - rect.top) * (cv.height / rect.height) - startY;
+                redrawCard(side);
+            };
+
+            cv.addEventListener('mousedown', (e) => {
+                startPt(e.clientX, e.clientY);
+                e.preventDefault();
+            });
+            window.addEventListener('mouseup', () => {
+                if (isDragging) { isDragging = false; cv.style.cursor = 'grab'; }
+            });
+            window.addEventListener('mousemove', (e) => movePt(e.clientX, e.clientY));
+
+            cv.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    e.preventDefault();
+                    startPt(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: false });
+            cv.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 1) {
+                    e.preventDefault();
+                    movePt(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: false });
+            cv.addEventListener('touchend', () => { isDragging = false; });
+
+            cv.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                setActiveSide(side);
+                states[side].scale = Math.max(0.01, states[side].scale + (e.deltaY < 0 ? 0.015 : -0.015));
+                redrawCard(side);
+            }, { passive: false });
+        }
+
+        function nudge(side, dx, dy) { states[side].imgX += dx; states[side].imgY += dy; redrawCard(side); }
+        function zoom(side, delta) { states[side].scale = Math.max(0.01, states[side].scale + delta); redrawCard(side); }
+        function rotateSide(side, deg) { states[side].rotation = (states[side].rotation + deg) % 360; fitFullCardToBox(side); redrawCard(side); }
+
+        function setActiveSide(side) {
+            activeSide = side;
+            document.getElementById('btnTargetFront').style.background = side === 'front' ? '#2563eb' : '#e2e8f0';
+            document.getElementById('btnTargetFront').style.color = side === 'front' ? 'white' : '#334155';
+            document.getElementById('btnTargetBack').style.background = side === 'back' ? '#2563eb' : '#e2e8f0';
+            document.getElementById('btnTargetBack').style.color = side === 'back' ? 'white' : '#334155';
+        }
+
+        function handleIncomingFile(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            document.getElementById('sourceTypeBadge').innerText = "लोडिंग...";
+            sourceCanvases = [];
+            if (file.type === "application/pdf") {
+                loadPDF(file);
+            } else if (file.type.startsWith("image/")) {
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    const im = new Image();
+                    im.onload = () => {
+                        const sc = document.createElement('canvas');
+                        sc.width = im.width; sc.height = im.height;
+                        sc.getContext('2d').drawImage(im, 0, 0);
+                        sourceCanvases.push(sc);
+                        processLoadedDocument("Image File");
+                    };
+                    im.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+            e.target.value = "";
+        }
+
+        function loadPDF(file) {
+            const reader = new FileReader();
+            reader.onload = function () {
+                const typedarray = new Uint8Array(this.result);
+                const task = pdfjsLib.getDocument({ data: typedarray });
+                task.onPassword = function (callback, reason) {
+                    passwordCallback = callback;
+                    const modal = document.getElementById('pwdModal');
+                    modal.classList.remove('hidden');
+                    const errEl = document.getElementById('pwdError');
+                    if (reason === pdfjsLib.PasswordResponses.INCORRECT_PASSWORD) errEl.classList.remove('hidden');
+                    else errEl.classList.add('hidden');
+                    const inp = document.getElementById('pdfPasswordInput');
+                    inp.value = "";
+                    setTimeout(() => inp.focus(), 50);
+                };
+                task.promise.then(async pdf => {
+                    for (let p = 1; p <= Math.min(pdf.numPages, 2); p++) {
+                        const page = await pdf.getPage(p);
+                        const viewport = page.getViewport({ scale: 3.5 });
+                        const cv = document.createElement('canvas');
+                        cv.width = viewport.width; cv.height = viewport.height;
+                        await page.render({ canvasContext: cv.getContext('2d'), viewport: viewport }).promise;
+                        sourceCanvases.push(cv);
+                    }
+                    processLoadedDocument(pdf.numPages >= 2 ? "2-Page PDF" : "1-Page PDF");
+                }).catch(err => {
+                    if (err.name !== "PasswordException") alert("PDF लोड एरर: " + err.message);
+                });
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function submitPassword() {
+            const val = document.getElementById('pdfPasswordInput').value.trim();
+            if (!val) return;
+            document.getElementById('pwdModal').classList.add('hidden');
+            if (passwordCallback) passwordCallback(val.toUpperCase());
+        }
+
+        function processLoadedDocument(label) {
+            document.getElementById('sourceTypeBadge').innerText = `✓ ${label}`;
+            if (sourceCanvases.length >= 2) {
+                states.front.pageIdx = 0; states.front.rotation = 0;
+                states.back.pageIdx = 1; states.back.rotation = 0;
+                fitFullCardToBox('front'); fitFullCardToBox('back');
+            } else {
+                setModeAadhaarBottom();
+            }
+            redrawBoth();
+            showToast("✓ फाइल एडिटर में लोड हो गई! जोड़ने के लिए '+ Pair' दबाएं।");
+        }
+
+        function setModeAadhaarBottom() {
+            if (!sourceCanvases.length) return;
+            const src = sourceCanvases[0];
+            const cardW = src.width * 0.438;
+            const cardH = cardW / CR80_RATIO;
+            const cardY = src.height - cardH - (src.height * 0.038);
+            states.front = { pageIdx: 0, rotation: 0, scale: 500 / cardW, imgX: -(src.width * 0.048) * (500 / cardW), imgY: -cardY * (500 / cardW) };
+            states.back  = { pageIdx: 0, rotation: 0, scale: 500 / cardW, imgX: -(src.width * 0.514) * (500 / cardW), imgY: -cardY * (500 / cardW) };
+            redrawBoth();
+        }
+
+        function setModeFullCard(side) { if (!sourceCanvases.length) return; fitFullCardToBox(side); redrawCard(side); }
+        function fitFullCardToBox(side) {
+            const st = states[side];
+            const src = sourceCanvases[st.pageIdx] || sourceCanvases[0];
+            if (!src) return;
+            const isRot = (st.rotation % 180 !== 0);
+            const effW = isRot ? src.height : src.width;
+            const effH = isRot ? src.width : src.height;
+            st.scale = Math.min(500 / effW, 315 / effH);
+            st.imgX = (500 - effW * st.scale) / 2;
+            st.imgY = (315 - effH * st.scale) / 2;
+        }
+
+        function swapActiveSides() { const temp = { ...states.front }; states.front = { ...states.back }; states.back = temp; redrawBoth(); }
+        function resetSideTransform(side) { states[side].rotation = 0; fitFullCardToBox(side); redrawCard(side); }
+        function redrawBoth() { redrawCard('front'); redrawCard('back'); }
+
+        function generateRotatedCardData(horizontalCanvas) {
+            const rotCv = document.createElement('canvas');
+            rotCv.width = horizontalCanvas.height; rotCv.height = horizontalCanvas.width;
+            const rCtx = rotCv.getContext('2d');
+            rCtx.fillStyle = '#ffffff'; rCtx.fillRect(0, 0, rotCv.width, rotCv.height);
+            rCtx.translate(rotCv.width / 2, rotCv.height / 2);
+            rCtx.rotate(90 * Math.PI / 180);
+            rCtx.drawImage(horizontalCanvas, -horizontalCanvas.width / 2, -horizontalCanvas.height / 2);
+            return rotCv.toDataURL('image/jpeg', 0.98);
+        }
+
+        function redrawCard(side) {
+            const cv = (side === 'front' ? frontCanvas : backCanvas);
+            const ctx = (side === 'front' ? fCtx : bCtx);
+            const st = states[side];
+            const src = sourceCanvases[st.pageIdx] || sourceCanvases[0];
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cv.width, cv.height);
+            if (src) {
+                ctx.save();
+                ctx.translate(st.imgX, st.imgY);
+                ctx.scale(st.scale, st.scale);
+                if (st.rotation !== 0) {
+                    ctx.translate(src.width / 2, src.height / 2);
+                    ctx.rotate((st.rotation * Math.PI) / 180);
+                    ctx.translate(-src.width / 2, -src.height / 2);
+                }
+                ctx.drawImage(src, 0, 0);
+                ctx.restore();
+            }
+            activeCardData[side] = cv.toDataURL('image/jpeg', 0.98);
+            activeCardData[side + '_rot'] = generateRotatedCardData(cv);
+        }
+
+        function changeLayout() {
+            const layoutKey = document.getElementById('layoutSelect').value;
+            const cfg = layouts[layoutKey];
+            const surface = document.getElementById('sheetSurface');
+            const styleEl = document.getElementById('pagePrintStyle');
+
+            document.getElementById('paperDimTag').innerText = layoutKey === 'direct_2jpg' ? "ATM CR-80 (2 Separate JPGs)" : `${cfg.w_mm} × ${cfg.h_mm} mm`;
+
+            styleEl.innerHTML = `@media print { @page { size: ${cfg.w_mm}mm ${cfg.h_mm}mm portrait; margin: 0; } }`;
+
+            surface.style.width = cfg.w_mm + 'mm';
+            surface.style.minHeight = cfg.h_mm + 'mm';
+            surface.style.height = cfg.h_mm + 'mm';
+            renderSheetPreview();
+        }
+
+        function addCardSnapshot(imgUrl, imgRotUrl, label) {
+            const cfg = layouts[document.getElementById('layoutSelect').value];
+            if (cfg.capacity && sheetCards.length >= cfg.capacity) {
+                showToast(`शीट भर चुकी है! अधिकतम ${cfg.capacity} कार्ड ही आ सकते हैं।`);
+                return false;
+            }
+            sheetCards.push({ id: Date.now() + '_' + Math.random(), imgUrl, imgRotUrl, label });
+            return true;
+        }
+
+        function addPairToSheet() {
+            if (!activeCardData.front || !activeCardData.back) { showToast("कृपया पहले एक फाइल अपलोड करें!"); return; }
+            if (addCardSnapshot(activeCardData.front, activeCardData.front_rot, 'Front')) {
+                addCardSnapshot(activeCardData.back, activeCardData.back_rot, 'Back');
+            }
+            renderSheetPreview();
+            showToast("✓ कार्ड प्रिंट शीट पर जोड़ दिया गया!");
+        }
+
+        function addSingleCardToSheet(side) {
+            if (!activeCardData[side]) { showToast("कृपया पहले एक फाइल अपलोड करें!"); return; }
+            const label = side === 'front' ? 'Front' : 'Back';
+            if (addCardSnapshot(activeCardData[side], activeCardData[side + '_rot'], label)) {
+                renderSheetPreview();
+                showToast(`✓ ${label} कार्ड जोड़ दिया गया!`);
+            }
+        }
+
+        function addDoubleCopyToSheet() {
+            if (!activeCardData.front || !activeCardData.back) { showToast("कृपया पहले एक फाइल अपलोड करें!"); return; }
+            addCardSnapshot(activeCardData.front, activeCardData.front_rot, 'Front');
+            addCardSnapshot(activeCardData.back, activeCardData.back_rot, 'Back');
+            addCardSnapshot(activeCardData.front, activeCardData.front_rot, 'Front');
+            addCardSnapshot(activeCardData.back, activeCardData.back_rot, 'Back');
+            renderSheetPreview();
+            showToast("✓ 2x कॉपियां जोड़ी गईं!");
+        }
+
+        function fillWholeSheet() {
+            if (!activeCardData.front || !activeCardData.back) { showToast("कृपया पहले एक फाइल अपलोड करें!"); return; }
+            const cfg = layouts[document.getElementById('layoutSelect').value];
+            sheetCards = [];
+            for (let i = 0; i < cfg.capacity; i++) {
+                sheetCards.push({
+                    id: Date.now() + '_' + i,
+                    imgUrl: i % 2 === 0 ? activeCardData.front : activeCardData.back,
+                    imgRotUrl: i % 2 === 0 ? activeCardData.front_rot : activeCardData.back_rot,
+                    label: i % 2 === 0 ? 'Front' : 'Back'
+                });
+            }
+            renderSheetPreview();
+            showToast("✓ पूरी शीट भर दी गई!");
+        }
+
+        function clearSheetSlots() { sheetCards = []; renderSheetPreview(); showToast("शीट खाली कर दी गई है!"); }
+
+        function renderSheetPreview() {
+            const layoutKey = document.getElementById('layoutSelect').value;
+            const cfg = layouts[layoutKey];
+            const surface = document.getElementById('sheetSurface');
+            const topOff = parseFloat(document.getElementById('offTop').value) || 0;
+            const leftOff = parseFloat(document.getElementById('offLeft').value) || 0;
+            surface.innerHTML = '';
+
+            if (cfg.type === 'direct_2jpg') {
+                surface.innerHTML += createSlotHTML(sheetCards[0], 5 + leftOff, 10 + topOff, CR80_W_MM, CR80_H_MM, 0, false);
+                surface.innerHTML += createSlotHTML(sheetCards[1], 5 + CR80_W_MM + 8 + leftOff, 10 + topOff, CR80_W_MM, CR80_H_MM, 1, false);
+            } else if (cfg.type === 'center_stack') {
+                const cardLeft = (101.6 - CR80_W_MM) / 2 + leftOff;
+                surface.innerHTML += createSlotHTML(sheetCards[0], cardLeft, 15 + topOff, CR80_W_MM, CR80_H_MM, 0, false);
+                surface.innerHTML += createSlotHTML(sheetCards[1], cardLeft, 15 + CR80_H_MM + 12 + topOff, CR80_W_MM, CR80_H_MM, 1, false);
+            } else if (cfg.type === 'grid_rot') {
+                for (let i = 0; i < 4; i++) {
+                    const col = i % 2, row = Math.floor(i / 2);
+                    surface.innerHTML += createSlotHTML(sheetCards[i], 2.5 + leftOff + col * 49.6, 2.5 + topOff + row * 76.5, 47.0, 74.5, i, true);
+                }
+            } else if (cfg.type === 'a4_top_stack') {
+                const startX = (210 - (CR80_W_MM * 2 + 8)) / 2 + leftOff;
+                for (let i = 0; i < 10; i++) {
+                    const col = i % 2, row = Math.floor(i / 2);
+                    surface.innerHTML += createSlotHTML(sheetCards[i], startX + col * (CR80_W_MM + 8), 8 + topOff + row * (CR80_H_MM + 3.5), CR80_W_MM, CR80_H_MM, i, false);
+                }
+            } else if (cfg.type === 'epson_tray_1') {
+                const slotLeft = 22.2 + leftOff;
+                surface.innerHTML += createSlotHTML(sheetCards[0], slotLeft, 18.0 + topOff, CR80_W_MM, CR80_H_MM, 0, false);
+                surface.innerHTML += createSlotHTML(sheetCards[1], slotLeft, 126.0 + topOff, CR80_W_MM, CR80_H_MM, 1, false);
+            } else if (cfg.type === 'epson_tray_2') {
+                const slotLeft = 22.5 + leftOff;
+                surface.innerHTML += createSlotHTML(sheetCards[0], slotLeft, 25.0 + topOff, CR80_W_MM, CR80_H_MM, 0, false);
+                surface.innerHTML += createSlotHTML(sheetCards[1], slotLeft, 135.0 + topOff, CR80_W_MM, CR80_H_MM, 1, false);
+            } else if (cfg.type === 'canon_tray') {
+                const slotLeft = 22.2 + leftOff;
+                surface.innerHTML += createSlotHTML(sheetCards[0], slotLeft, 22.0 + topOff, CR80_W_MM, CR80_H_MM, 0, false);
+                surface.innerHTML += createSlotHTML(sheetCards[1], slotLeft, 132.0 + topOff, CR80_W_MM, CR80_H_MM, 1, false);
+            } else if (cfg.type === 'a5_center') {
+                const cardLeft = (148 - CR80_W_MM) / 2 + leftOff;
+                surface.innerHTML += createSlotHTML(sheetCards[0], cardLeft, 20.0 + topOff, CR80_W_MM, CR80_H_MM, 0, false);
+                surface.innerHTML += createSlotHTML(sheetCards[1], cardLeft, 20.0 + CR80_H_MM + 15 + topOff, CR80_W_MM, CR80_H_MM, 1, false);
+            }
+        }
+
+        function createSlotHTML(cardObj, x_mm, y_mm, w_mm, h_mm, idx, isRot = false) {
+            const hasCard = !!cardObj;
+            const bgUrl = hasCard ? (isRot ? cardObj.imgRotUrl : cardObj.imgUrl) : '';
+            return `
+                <div class="sheet-card-slot" onclick="removeCardSlot(${idx})" style="position: absolute; top: ${y_mm}mm; left: ${x_mm}mm; width: ${w_mm}mm; height: ${h_mm}mm; background-image: url('${bgUrl}'); background-size: contain; background-position: center; background-repeat: no-repeat; border: ${hasCard ? '1mm solid #ffffff; outline: 0.15mm dashed #cbd5e1' : '1px dashed #94a3b8; background-color: #f8fafc'}; cursor: pointer;">
+                    ${!hasCard ? `<div style="height:100%; display:flex; align-items:center; justify-content:center; font-size:10px; color:#94a3b8; font-weight:bold;">Slot #${idx + 1}</div>` : ''}
+                </div>
+            `;
+        }
+
+        function removeCardSlot(idx) { if (sheetCards[idx]) { sheetCards.splice(idx, 1); renderSheetPreview(); } }
+        function adjustZoom(delta) {
+            currentZoom = Math.max(0.4, Math.min(2.0, currentZoom + delta));
+            document.getElementById('zoomLabel').innerText = `${Math.round(currentZoom * 100)}%`;
+            document.getElementById('sheetSurface').style.transform = `scale(${currentZoom})`;
+        }
+        function resetZoom() {
+            currentZoom = 1.0;
+            document.getElementById('zoomLabel').innerText = `100%`;
+            document.getElementById('sheetSurface').style.transform = `scale(1.0)`;
+        }
+
+        function handleMasterDownload() {
+            if (document.getElementById('layoutSelect').value === 'direct_2jpg') {
+                if (sheetCards.length < 1) { showToast("कोई कार्ड नहीं है!"); return; }
+                [sheetCards[0], sheetCards[1] || sheetCards[0]].forEach((card, i) => {
+                    const link = document.createElement('a');
+                    link.download = `Card_${i + 1}.jpg`;
+                    link.href = card.imgUrl;
+                    link.click();
+                });
+            } else {
+                downloadSheet300DPI();
+            }
+        }
+
+        // FIXED 300 DPI CANVAS ENGINE (सटीक अनुपात अपरिवर्तित)
+        async function generateFinalCanvas() {
+            if (!sheetCards.length) return null;
+            const layoutKey = document.getElementById('layoutSelect').value;
+            const cfg = layouts[layoutKey];
+            const topOff = parseFloat(document.getElementById('offTop').value) || 0;
+            const leftOff = parseFloat(document.getElementById('offLeft').value) || 0;
+
+            const MM_TO_PX = 300 / 25.4;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(cfg.w_mm * MM_TO_PX);
+            canvas.height = Math.round(cfg.h_mm * MM_TO_PX);
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const cardW_px = CR80_W_MM * MM_TO_PX;
+            const cardH_px = CR80_H_MM * MM_TO_PX;
+
+            for (let i = 0; i < sheetCards.length; i++) {
+                const cardObj = sheetCards[i];
+                if (!cardObj) continue;
+
+                const url = cfg.rotate ? cardObj.imgRotUrl : cardObj.imgUrl;
+                const im = await new Promise(resolve => {
+                    const img = new Image();
+                    img.onload = () => resolve(img);
+                    img.src = url;
+                });
+
+                if (cfg.type === 'center_stack') {
+                    const cardLeft = ((101.6 - CR80_W_MM) / 2 + leftOff) * MM_TO_PX;
+                    const y = (i === 0 ? (15 + topOff) : (15 + CR80_H_MM + 12 + topOff)) * MM_TO_PX;
+                    ctx.drawImage(im, cardLeft, y, cardW_px, cardH_px);
+                } else if (cfg.type === 'grid_rot') {
+                    const w_px = 47.0 * MM_TO_PX;
+                    const h_px = 74.5 * MM_TO_PX;
+                    const col = i % 2, row = Math.floor(i / 2);
+                    const x = (2.5 + leftOff + col * 49.6) * MM_TO_PX;
+                    const y = (2.5 + topOff + row * 76.5) * MM_TO_PX;
+                    ctx.drawImage(im, x, y, w_px, h_px);
+                } else if (cfg.type === 'a4_top_stack') {
+                    const startX = ((210 - (CR80_W_MM * 2 + 8)) / 2 + leftOff) * MM_TO_PX;
+                    const col = i % 2, row = Math.floor(i / 2);
+                    const x = startX + col * (CR80_W_MM + 8) * MM_TO_PX;
+                    const y = (8 + topOff + row * (CR80_H_MM + 3.5)) * MM_TO_PX;
+                    ctx.drawImage(im, x, y, cardW_px, cardH_px);
+                } else if (cfg.type === 'epson_tray_1') {
+                    const x = (22.2 + leftOff) * MM_TO_PX;
+                    const y = (i === 0 ? 18.0 : 126.0) + topOff;
+                    ctx.drawImage(im, x, y * MM_TO_PX, cardW_px, cardH_px);
+                } else if (cfg.type === 'epson_tray_2') {
+                    const x = (22.5 + leftOff) * MM_TO_PX;
+                    const y = (i === 0 ? 25.0 : 135.0) + topOff;
+                    ctx.drawImage(im, x, y * MM_TO_PX, cardW_px, cardH_px);
+                } else if (cfg.type === 'canon_tray') {
+                    const x = (22.2 + leftOff) * MM_TO_PX;
+                    const y = (i === 0 ? 22.0 : 132.0) + topOff;
+                    ctx.drawImage(im, x, y * MM_TO_PX, cardW_px, cardH_px);
+                } else if (cfg.type === 'a5_center') {
+                    const cardLeft = ((148 - CR80_W_MM) / 2 + leftOff) * MM_TO_PX;
+                    const y = (i === 0 ? 20.0 : (20.0 + CR80_H_MM + 15)) + topOff;
+                    ctx.drawImage(im, cardLeft, y * MM_TO_PX, cardW_px, cardH_px);
+                }
+            }
+            return canvas;
+        }
+
+        async function downloadSheet300DPI() {
+            if (!sheetCards.length) { showToast("शीट खाली है!"); return; }
+            const finalCv = await generateFinalCanvas();
+            if (!finalCv) return;
+
+            const layoutKey = document.getElementById('layoutSelect').value;
+            const link = document.createElement('a');
+            link.download = `Broducate_Sheet_${layoutKey}_${Date.now()}.jpg`;
+            link.href = finalCv.toDataURL('image/jpeg', 0.98);
+            link.click();
+            showToast("✓ HD 300 DPI शीट डाउनलोड हो गई!");
+        }
+
+        function printPhotos() {
+            if (!sheetCards.length) { showToast("शीट खाली है!"); return; }
+            window.print();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>डायरेक्ट WhatsApp चैट (बिना नंबर सेव किए) | Broducate</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --wa: #16a34a;
+      --wa-hover: #15803d;
+      --dark: #0f172a;
+      --danger: #ef4444;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      min-height: 100vh;
+    }
+
+    .grid-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+
+    .title-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1.5px solid #e2e8f0;
+    }
+
+    .title-bar h2 { font-size: 1.08rem; font-weight: 800; }
+
+    .pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .pill-green { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .pill-blue { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+
+    /* मोड स्विच: WhatsApp Web (PC) बनाम App */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 11px;
+      margin-bottom: 16px;
+    }
+
+    .mode-btn {
+      padding: 9px 10px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: #475569;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.16s;
+    }
+
+    .mode-btn.active {
+      background: #ffffff;
+      color: var(--wa);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.09);
+    }
+
+    /* बड़ा 10-अंकीय नंबर इनपुट */
+    .phone-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #334155;
+      margin-bottom: 7px;
+    }
+
+    .digit-counter {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #64748b;
+    }
+
+    .digit-counter.ready {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .phone-input-group {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .cc-select {
+      width: 96px;
+      padding: 12px 8px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      background: #f8fafc;
+      color: var(--text);
+      outline: none;
+      text-align: center;
+    }
+
+    .phone-input {
+      flex: 1;
+      padding: 13px 16px;
+      border: 2px solid var(--wa);
+      border-radius: 12px;
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #0f172a;
+      background: #f0fdf4;
+      outline: none;
+      min-width: 0;
+    }
+
+    .phone-input:focus {
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.16);
+    }
+
+    .phone-helper-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .helper-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #334155;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover { background: #e2e8f0; }
+
+    /* वैकल्पिक नाम व संदेश */
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    input[type="text"]:focus, textarea:focus { border-color: var(--primary); }
+
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .msg-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1e293b;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.14s;
+    }
+
+    .msg-chip:hover, .msg-chip.active {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #ffffff;
+    }
+
+    /* मुख्य एक्शन बटन */
+    .primary-actions {
+      display: grid;
+      grid-template-columns: 1.7fr 0.8fr 0.8fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: none;
+      font-size: 0.94rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-wa { background: linear-gradient(135deg, #16a34a, #15803d); color: #ffffff; box-shadow: 0 6px 16px rgba(22, 163, 74, 0.28); }
+    .btn-blue { background: var(--primary); color: #ffffff; }
+    .btn-dark { background: var(--dark); color: #ffffff; }
+    .btn-danger-soft { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; padding: 6px 10px; font-size: 0.75rem; border-radius: 8px; }
+
+    /* दायाँ पैनल: हालिया अनसेव्ड नंबर */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 460px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+    }
+
+    .hist-num {
+      font-size: 0.98rem;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: 0.5px;
+    }
+
+    .hist-meta {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .hist-actions {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .hist-open {
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .empty-hist {
+      text-align: center;
+      padding: 28px 14px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .shortcut-note {
+      margin-top: 12px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+      line-height: 1.5;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s;
+      z-index: 90;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 900px) {
+      .grid-wrap { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      body { padding: 10px; }
+      .card { padding: 14px; }
+      .phone-input { font-size: 1.28rem; letter-spacing: 1px; padding: 11px 12px; }
+      .primary-actions { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="grid-wrap">
+    <!-- ==================== बायाँ मुख्य काउंटर बॉक्स ==================== -->
+    <div class="card">
+      <div class="title-bar">
+        <h2>💬 डायरेक्ट WhatsApp चैट लॉन्चर</h2>
+        <span class="pill pill-green">बिना नंबर सेव किए</span>
+      </div>
+
+      <!-- PC Web vs Mobile App मोड -->
+      <div class="mode-switch">
+        <button type="button" class="mode-btn" id="modeWebBtn" onclick="setLaunchMode('web')">💻 WhatsApp Web (PC शॉप)</button>
+        <button type="button" class="mode-btn" id="modeAppBtn" onclick="setLaunchMode('app')">📱 WhatsApp App / wa.me</button>
+      </div>
+
+      <!-- 10 अंकों का मुख्य नंबर बॉक्स -->
+      <div class="phone-label">
+        <span>ग्राहक का 10 अंकों का मोबाइल नंबर डालें और Enter दबाएँ</span>
+        <span class="digit-counter" id="digitCounter">0 / 10 अंक</span>
+      </div>
+
+      <div class="phone-input-group">
+        <select id="ccSelect" class="cc-select" title="Country Code">
+          <option value="91" selected>🇮🇳 +91</option>
+          <option value="977">🇳🇵 +977</option>
+          <option value="971">🇦🇪 +971</option>
+          <option value="1">🇺🇸 +1</option>
+          <option value="44">🇬🇧 +44</option>
+        </select>
+        <input
+          type="tel"
+          id="phoneInput"
+          class="phone-input"
+          placeholder="9876543210"
+          autocomplete="off"
+          inputmode="numeric"
+          autofocus
+        />
+      </div>
+
+      <div class="phone-helper-row">
+        <div class="helper-btns">
+          <button type="button" class="mini-btn" onclick="pasteFromClipboard()">📋 पेस्ट करें</button>
+          <button type="button" class="mini-btn" onclick="clearPhone()">✕ साफ़ करें</button>
+        </div>
+        <span style="font-size:0.74rem; color:#64748b; font-weight:600;">+91 या स्पेस होने पर स्वतः 10 अंक छँट जाएँगे</span>
+      </div>
+
+      <!-- क्विक शॉप संदेश -->
+      <div class="field">
+        <label>⚡ तैयार शॉप संदेश (वैकल्पिक — 1 क्लिक में चुनें)</label>
+        <div class="chips-wrap" id="msgChips">
+          <button type="button" class="msg-chip active" data-msg="">खाली चैट (डॉक्यूमेंट हेतु)</button>
+          <button type="button" class="msg-chip" data-msg="नमस्ते, कृपया अपना डॉक्यूमेंट / फोटो इस नंबर पर भेजें।">📄 डॉक्यूमेंट मँगवाएँ</button>
+          <button type="button" class="msg-chip" data-msg="नमस्ते, आपका पीडीएफ / डॉक्यूमेंट तैयार है, हम अभी भेज रहे हैं।">✅ PDF तैयार है</button>
+          <button type="button" class="msg-chip" data-msg="नमस्ते, आपका ऑनलाइन फॉर्म / रसीद कॉपी भेजी जा रही है।">🧾 फॉर्म / रसीद</button>
+          <button type="button" class="msg-chip" data-msg="नमस्ते, कृपया प्रिंट / सेवा शुल्क की पुष्टि करें।">💳 पेमेंट संदेश</button>
+        </div>
+        <textarea id="msgInput" rows="2" placeholder="या यहाँ अपना कोई भी संदेश लिखें (खाली भी छोड़ सकते हैं)..."></textarea>
+      </div>
+
+      <!-- वैकल्पिक ग्राहक नोट -->
+      <div class="field">
+        <label for="noteInput">ग्राहक का छोटा नोट (वैकल्पिक — केवल नीचे हालिया सूची के लिए)</label>
+        <input type="text" id="noteInput" placeholder="उदा. आधार प्रिंट / स्कॉलरशिप फॉर्म" />
+      </div>
+
+      <!-- मुख्य बटन -->
+      <div class="primary-actions">
+        <button type="button" class="btn btn-wa" onclick="openWhatsAppChat()">
+          💬 WhatsApp चैट खोलें (Enter)
+        </button>
+        <button type="button" class="btn btn-blue" onclick="copyWaLink()">
+          🔗 लिंक कॉपी
+        </button>
+        <button type="button" class="btn btn-dark" onclick="callNumber()">
+          📞 कॉल करें
+        </button>
+      </div>
+
+      <div class="shortcut-note">
+        <strong>💡 काउंटर शॉर्टकट टिप:</strong> नंबर टाइप करते ही सीधे कीबोर्ड पर <strong>Enter</strong> दबाएँ — बिना माउस छुए तुरंत WhatsApp चैट खुल जाएगी। ग्राहक का नंबर आपके फोन की कॉन्टैक्ट लिस्ट में सेव नहीं होगा।
+      </div>
+    </div>
+
+    <!-- ==================== दायाँ पैनल: हालिया अनसेव्ड नंबर ==================== -->
+    <div class="card">
+      <div class="title-bar">
+        <h2>🕘 हालिया ग्राहक नंबर (अस्थायी)</h2>
+        <button type="button" class="btn-danger-soft" onclick="clearHistory()">🗑️ साफ़ करें</button>
+      </div>
+
+      <div id="historyList" class="history-list"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const MODE_KEY = "broducate_wa_launch_mode_v1";
+    const HIST_KEY = "broducate_wa_recent_nums_v1";
+    const MAX_HISTORY = 15;
+
+    let launchMode = "web";
+    const phoneInput = document.getElementById("phoneInput");
+    const ccSelect = document.getElementById("ccSelect");
+    const msgInput = document.getElementById("msgInput");
+    const noteInput = document.getElementById("noteInput");
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._tm);
+      t._tm = setTimeout(() => t.classList.remove("show"), 2500);
+    }
+
+    function setLaunchMode(mode) {
+      launchMode = mode;
+      document.getElementById("modeWebBtn").classList.toggle("active", mode === "web");
+      document.getElementById("modeAppBtn").classList.toggle("active", mode === "app");
+      try { localStorage.setItem(MODE_KEY, mode); } catch (_) {}
+    }
+
+    // किसी भी कॉपी किए गए नंबर से साफ 10 अंक निकालना
+    function sanitizePhone(raw) {
+      let digits = String(raw || "").replace(/[^\d]/g, "");
+      if (ccSelect.value === "91") {
+        if (digits.length === 12 && digits.startsWith("91")) digits = digits.slice(2);
+        else if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
+        if (digits.length > 10) digits = digits.slice(-10);
+      }
+      return digits;
+    }
+
+    function updateDigitCounter() {
+      const clean = sanitizePhone(phoneInput.value);
+      if (phoneInput.value !== clean) phoneInput.value = clean;
+      const counter = document.getElementById("digitCounter");
+      const reqLen = ccSelect.value === "91" ? 10 : 7;
+      counter.textContent = ccSelect.value === "91" ? `${clean.length} / 10 अंक` : `${clean.length} अंक`;
+      counter.classList.toggle("ready", clean.length >= reqLen);
+    }
+
+    phoneInput.addEventListener("input", updateDigitCounter);
+    phoneInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        openWhatsAppChat();
+      }
+    });
+
+    ccSelect.addEventListener("change", updateDigitCounter);
+
+    async function pasteFromClipboard() {
+      try {
+        const text = await navigator.clipboard.readText();
+        phoneInput.value = sanitizePhone(text);
+        updateDigitCounter();
+        phoneInput.focus();
+        showToast("📋 नंबर पेस्ट हो गया");
+      } catch (_) {
+        phoneInput.focus();
+        showToast("कृपया बॉक्स में Ctrl + V दबाकर पेस्ट करें");
+      }
+    }
+
+    function clearPhone() {
+      phoneInput.value = "";
+      noteInput.value = "";
+      updateDigitCounter();
+      phoneInput.focus();
+    }
+
+    // क्विक मैसेज चिप्स
+    document.querySelectorAll("#msgChips .msg-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#msgChips .msg-chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        msgInput.value = chip.dataset.msg || "";
+        phoneInput.focus();
+      });
+    });
+
+    function buildWhatsAppUrl(cc, num, msg) {
+      const fullNum = cc + num;
+      const encoded = msg ? encodeURIComponent(msg) : "";
+      if (launchMode === "web") {
+        return `https://web.whatsapp.com/send?phone=${fullNum}` + (encoded ? `&text=${encoded}` : "");
+      }
+      return `https://wa.me/${fullNum}` + (encoded ? `?text=${encoded}` : "");
+    }
+
+    function openWhatsAppChat(overrideCC, overrideNum, overrideMsg) {
+      const cc = overrideCC || ccSelect.value;
+      const num = sanitizePhone(overrideNum !== undefined ? overrideNum : phoneInput.value);
+      const msg = overrideMsg !== undefined ? overrideMsg : msgInput.value.trim();
+
+      if (cc === "91" && num.length !== 10) {
+        showToast("⚠️ कृपया सही 10 अंकों का मोबाइल नंबर दर्ज करें!");
+        phoneInput.focus();
+        return;
+      }
+      if (num.length < 7) {
+        showToast("⚠️ कृपया वैध मोबाइल नंबर दर्ज करें!");
+        phoneInput.focus();
+        return;
+      }
+
+      const url = buildWhatsAppUrl(cc, num, msg);
+      window.open(url, "_blank", "noopener");
+
+      if (overrideNum === undefined) {
+        saveToHistory(cc, num, noteInput.value.trim());
+        phoneInput.select();
+      }
+      showToast(`💬 +${cc} ${num} की WhatsApp चैट खुल रही है...`);
+    }
+
+    async function copyWaLink() {
+      const cc = ccSelect.value;
+      const num = sanitizePhone(phoneInput.value);
+      if (num.length < 7) { showToast("⚠️ पहले सही नंबर डालें!"); return; }
+      const url = `https://wa.me/${cc}${num}` + (msgInput.value.trim() ? `?text=${encodeURIComponent(msgInput.value.trim())}` : "");
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast("🔗 डायरेक्ट WhatsApp लिंक कॉपी हो गया!");
+      } catch (_) {
+        showToast(url);
+      }
+    }
+
+    function callNumber() {
+      const cc = ccSelect.value;
+      const num = sanitizePhone(phoneInput.value);
+      if (num.length < 7) { showToast("⚠️ पहले सही नंबर डालें!"); return; }
+      window.location.href = `tel:+${cc}${num}`;
+    }
+
+    // ---------- हालिया नंबर हिस्ट्री (लोकल ब्राउज़र — 0 DB Read/Write) ----------
+    function loadHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(HIST_KEY) || "[]");
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveToHistory(cc, num, note) {
+      let list = loadHistory().filter((item) => !(item.cc === cc && item.num === num));
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString("hi-IN", { hour: "2-digit", minute: "2-digit" });
+      list.unshift({ cc, num, note, time: timeStr });
+      if (list.length > MAX_HISTORY) list = list.slice(0, MAX_HISTORY);
+      try { localStorage.setItem(HIST_KEY, JSON.stringify(list)); } catch (_) {}
+      renderHistory();
+    }
+
+    function removeHistoryItem(idx) {
+      const list = loadHistory();
+      list.splice(idx, 1);
+      try { localStorage.setItem(HIST_KEY, JSON.stringify(list)); } catch (_) {}
+      renderHistory();
+    }
+
+    function clearHistory() {
+      localStorage.removeItem(HIST_KEY);
+      renderHistory();
+      showToast("🗑️ हालिया नंबर सूची साफ़ हो गई");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function renderHistory() {
+      const list = loadHistory();
+      const wrap = document.getElementById("historyList");
+      if (!list.length) {
+        wrap.innerHTML = `<div class="empty-hist">अभी कोई हालिया नंबर नहीं है।<br>बाएँ बॉक्स में 10 अंकों का नंबर डालकर <strong>Enter</strong> दबाएँ — हाल के ग्राहक यहाँ दिखेंगे ताकि दोबारा 1 क्लिक में चैट खुल सके।</div>`;
+        return;
+      }
+
+      wrap.innerHTML = "";
+      list.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "history-item";
+        div.innerHTML = `
+          <div>
+            <div class="hist-num">+${escapeHtml(item.cc)} ${escapeHtml(item.num)}</div>
+            <div class="hist-meta">${item.note ? escapeHtml(item.note) + " • " : ""}${escapeHtml(item.time)}</div>
+          </div>
+          <div class="hist-actions">
+            <button type="button" class="hist-open" onclick="openWhatsAppChat('${item.cc}','${item.num}')">💬 खोलें</button>
+            <button type="button" class="mini-btn" onclick="fillFromHistory('${item.cc}','${item.num}')" title="बॉक्स में भरें">↩️</button>
+            <button type="button" class="mini-btn" style="color:#dc2626;" onclick="removeHistoryItem(${idx})" title="हटाएँ">✕</button>
+          </div>
+        `;
+        wrap.appendChild(div);
+      });
+    }
+
+    function fillFromHistory(cc, num) {
+      ccSelect.value = cc;
+      phoneInput.value = num;
+      updateDigitCounter();
+      phoneInput.focus();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedMode = localStorage.getItem(MODE_KEY);
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      setLaunchMode(savedMode || (isMobile ? "app" : "web"));
+      updateDigitCounter();
+      renderHistory();
+      setTimeout(() => phoneInput.focus(), 100);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kruti Dev 010 ↔ Mangal (Unicode) हिंदी फॉन्ट कन्वर्टर | Broducate</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #10b981;
+      --amber: #f59e0b;
+      --dark: #0f172a;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1560px;
+      margin: 0 auto;
+    }
+
+    /* ऊपरी कंट्रोल पट्टी */
+    .topbar {
+      background: var(--card);
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-block h2 { font-size: 1.04rem; font-weight: 800; }
+
+    .pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #334155;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .size-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #334155;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    .size-ctrl input { width: 80px; accent-color: var(--primary); }
+
+    /* मुख्य दो-कॉलम कन्वर्टर लेआउट */
+    .converter-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .box-card {
+      background: var(--card);
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1.5px solid #e2e8f0;
+    }
+
+    .box-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .tag-uni { background: #dbeafe; color: #1d4ed8; padding: 2px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; }
+    .tag-kd  { background: #fef3c7; color: #b45309; padding: 2px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; }
+
+    .box-actions {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    textarea {
+      flex: 1;
+      width: 100%;
+      min-height: 390px;
+      padding: 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 18px;
+      line-height: 1.65;
+      color: var(--text);
+      background: #f8fafc;
+      outline: none;
+      resize: vertical;
+    }
+
+    textarea:focus {
+      background: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    /* यदि PC पर Kruti Dev 010 फॉन्ट इंस्टॉल हो तो असली हिंदी व्यू दिखेगा */
+    textarea.kruti-font-preview {
+      font-family: 'Kruti Dev 010', 'Kruti Dev 011', 'DevLys 010', monospace;
+    }
+
+    textarea.kruti-raw-code {
+      font-family: 'Consolas', 'Courier New', monospace;
+    }
+
+    .box-foot {
+      margin-top: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* मध्य कन्वर्ट बटन कॉलम */
+    .mid-controls {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 2px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:hover { filter: brightness(0.96); transform: translateY(-1px); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-amber { background: #d97706; border-color: #b45309; color: #fff; }
+    .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
+    .btn-danger { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
+    .btn-sm { padding: 5px 9px; font-size: 0.74rem; }
+
+    .mid-btn {
+      width: 148px;
+      padding: 11px 10px;
+      font-size: 0.82rem;
+      border-radius: 11px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
+    }
+
+    .help-strip {
+      margin-top: 12px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 11px 15px;
+      font-size: 0.8rem;
+      color: #334155;
+      line-height: 1.55;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s;
+      z-index: 90;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 1024px) {
+      .converter-grid { grid-template-columns: 1fr; }
+      .mid-controls { flex-direction: row; flex-wrap: wrap; }
+      .mid-btn { width: auto; flex: 1; min-width: 150px; }
+      textarea { min-height: 240px; }
+    }
+
+    @media (max-width: 560px) {
+      body { padding: 8px; }
+      .box-card, .topbar { padding: 11px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- ऊपरी नियंत्रण पट्टी -->
+    <div class="topbar">
+      <div class="brand-block">
+        <h2>🔤 Kruti Dev 010 ↔ Mangal (Unicode) कन्वर्टर</h2>
+        <span class="pill">दोनों तरफ़ 1-क्लिक रूपांतरण</span>
+      </div>
+
+      <div class="top-controls">
+        <label class="check-label">
+          <input type="checkbox" id="chkLiveConvert" checked />
+          <span>⚡ टाइप करते ही ऑटो कन्वर्ट</span>
+        </label>
+        <label class="check-label" title="यदि PC में Kruti Dev 010 इंस्टॉल है तो बॉक्स में हिंदी दिखेगी">
+          <input type="checkbox" id="chkKrutiVisual" />
+          <span>👁️ Kruti Dev फॉन्ट प्रीव्यू</span>
+        </label>
+        <div class="size-ctrl">
+          <span>अक्षर:</span>
+          <input type="range" id="slFontSize" min="14" max="30" value="18" />
+          <span id="fontSizeVal">18px</span>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="insertSampleText()">📝 सैंपल टेस्ट</button>
+        <button type="button" class="btn btn-sm btn-danger" onclick="clearBoth()">🗑️ दोनों साफ़</button>
+      </div>
+    </div>
+
+    <!-- मुख्य दो-बॉक्स कन्वर्टर -->
+    <div class="converter-grid">
+      <!-- बॉक्स 1: Mangal / Unicode -->
+      <div class="box-card">
+        <div class="box-head">
+          <div class="box-title">
+            <span>मंगल / यूनिकोड (Unicode)</span>
+            <span class="tag-uni">सरकारी साइट / WhatsApp</span>
+          </div>
+          <div class="box-actions">
+            <button type="button" class="btn btn-sm btn-success" onclick="copyBox('uniBox', 'मंगल (Unicode)')">📋 कॉपी</button>
+            <button type="button" class="btn btn-sm" onclick="downloadTxt('uniBox', 'Mangal_Unicode')">📥 .txt</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="clearOne('uniBox')">✕</button>
+          </div>
+        </div>
+
+        <textarea id="uniBox" placeholder="यहाँ सरकारी वेबसाइट, PDF या WhatsApp से कॉपी किया गया मंगल (Unicode) हिंदी मैटर पेस्ट करें..."></textarea>
+
+        <div class="box-foot">
+          <span id="uniStats">शब्द: 0 | अक्षर: 0</span>
+          <span>इनपुट: मंगल / रेमिंग्टन गेल / गूगल हिंदी</span>
+        </div>
+      </div>
+
+      <!-- मध्य रूपांतरण बटन -->
+      <div class="mid-controls">
+        <button type="button" class="btn btn-primary mid-btn" onclick="doUnicodeToKruti(true)">
+          Mangal ➔ Kruti Dev<br>➡️ बदलें
+        </button>
+        <button type="button" class="btn btn-amber mid-btn" onclick="doKrutiToUnicode(true)">
+          ⬅️ बदलें<br>Kruti Dev ➔ Mangal
+        </button>
+      </div>
+
+      <!-- बॉक्स 2: Kruti Dev 010 -->
+      <div class="box-card">
+        <div class="box-head">
+          <div class="box-title">
+            <span>कृति देव (Kruti Dev 010)</span>
+            <span class="tag-kd">MS Word / PageMaker / Corel</span>
+          </div>
+          <div class="box-actions">
+            <button type="button" class="btn btn-sm btn-success" onclick="copyBox('kdBox', 'Kruti Dev 010')">📋 कॉपी</button>
+            <button type="button" class="btn btn-sm" onclick="downloadTxt('kdBox', 'KrutiDev_010')">📥 .txt</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="clearOne('kdBox')">✕</button>
+          </div>
+        </div>
+
+        <textarea id="kdBox" class="kruti-raw-code" placeholder=";gk¡ Kruti Dev 010 dk eSVj isLV djsa (Word / PageMaker / CorelDraw ls dkWih fd;k x;k)..."></textarea>
+
+        <div class="box-foot">
+          <span id="kdStats">शब्द: 0 | अक्षर: 0</span>
+          <span>MS Word में पेस्ट कर फॉन्ट 'Kruti Dev 010' चुनें</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="help-strip">
+      <span><strong>💡 उपयोग विधि (MS Word / PageMaker):</strong> मंगल से कन्वर्ट किए गए मैटर को दाएँ बॉक्स से <strong>कॉपी</strong> करें, Word/PageMaker में पेस्ट करें और फॉन्ट को <strong>Kruti Dev 010</strong> सेट कर दें।</span>
+      <span>✅ 100% ऑफ़लाइन • 0 सर्वर लोड</span>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const uniBox = document.getElementById("uniBox");
+    const kdBox = document.getElementById("kdBox");
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._tm);
+      t._tm = setTimeout(() => t.classList.remove("show"), 2400);
+    }
+
+    // ==================== 1. Kruti Dev 010 ➔ Unicode (Mangal) ====================
+    function krutiDevToUnicode(inputText) {
+      if (!inputText) return "";
+
+      const kdArr = [
+        "ñ", "Q+Z", "sas", "aa", ")Z", "ZZ", "‘", "’", "“", "”",
+        "å", "ƒ", "„", "…", "†", "‡", "ˆ", "‰", "Š", "‹",
+        "¶+", "d+", "[+k", "[+", "x+", "T+", "t+", "M+", "<+", "Q+", ";+", "j+", "u+",
+        "Ùk", "Ù", "ä", "–", "—", "é", "™", "=kk", "f=k",
+        "à", "á", "â", "ã", "ºz", "º", "í", "{k", "{", "=", "«",
+        "Nî", "Vî", "Bî", "Mî", "<î", "|", "K", "}",
+        "J", "Vª", "Mª", "<ªª", "Nª", "Ø", "Ý", "nzZ", "æ", "ç", "Á", "xz", "#", ":",
+        "v‚", "vks", "vkS", "vk", "v", "b±", "Ã", "bZ", "b", "m", "Å", ",s", ",", "_",
+        "ô", "d", "Dk", "D", "[k", "[", "x", "Xk", "X", "Ä", "?k", "?", "³",
+        "pkS", "p", "Pk", "P", "N", "t", "Tk", "T", ">", "÷", "¥",
+        "ê", "ë", "V", "B", "ì", "ï", "M+", "<+", "M", "<", ".k", ".",
+        "r", "Rk", "R", "Fk", "F", ")", "n", "/k", "èk", "/", "Ë", "è", "u", "Uk", "U",
+        "i", "Ik", "I", "Q", "¶", "c", "Ck", "C", "Hk", "H", "e", "Ek", "E",
+        ";", "¸", "j", "y", "Yk", "Y", "G", "o", "Ok", "O",
+        "'k", "'", "\"k", "\"", "l", "Lk", "L", "g",
+        "È", "z",
+        "Ì", "Í", "Î", "Ï", "Ñ", "Ò", "Ó", "Ô", "Ö", "Ø", "Ù", "Ük", "Ü",
+        "‚", "ks", "kS", "k", "h", "q", "w", "`", "s", "S",
+        "a", "¡", "%", "W", "•", "·", "∙", "·", "~j", "~", "\\", "+", " ः",
+        "^", "*", "Þ", "ß", "(", "¼", "½", "¿", "À", "¾", "A", "-", "&", "&", "Œ", "]", "~ ", "@",
+        "ð", "´", "ª"
+      ];
+
+      const uniArr = [
+        "॰", "QZ+", "sa", "a", "र्द्ध", "Z", "\"", "\"", "'", "'",
+        "ह्व", "ड्ड", "ट्ट", "ट्ठ", "ड्ड", "कृ", "भ", "्य", "ड्ढ", "झ्",
+        "फ़्", "क़", "ख़", "ख़्", "ग़", "ज़्", "ज़", "ड़", "ढ़", "फ़", "य़", "ऱ", "ऩ",
+        "त्त", "त्त्", "क्त", "दृ", "कृ", "न्न", "न्न्", "=k", "f=",
+        "ह्न", "ह्य", "हृ", "ह्म", "ह्र", "ह्", "द्द", "क्ष", "क्ष्", "त्र", "त्र्",
+        "छ्य", "ट्य", "ठ्य", "ड्य", "ढ्य", "द्य", "ज्ञ", "द्व",
+        "श्र", "ट्र", "ड्र", "ढ्र", "छ्र", "क्र", "फ्र", "र्द्र", "द्र", "प्र", "प्र", "ग्र", "रु", "रू",
+        "ऑ", "ओ", "औ", "आ", "अ", "ईं", "ई", "ई", "इ", "उ", "ऊ", "ऐ", "ए", "ऋ",
+        "क्क", "क", "क", "क्", "ख", "ख्", "ग", "ग", "ग्", "घ", "घ", "घ्", "ङ",
+        "चै", "च", "च", "च्", "छ", "ज", "ज", "ज्", "झ", "झ्", "ञ",
+        "ट्ट", "ट्ठ", "ट", "ठ", "ड्ड", "ड्ढ", "ड़", "ढ़", "ड", "ढ", "ण", "ण्",
+        "त", "त", "त्", "थ", "थ्", "द्ध", "द", "ध", "ध", "ध्", "ध्", "ध्", "न", "न", "न्",
+        "प", "प", "प्", "फ", "फ्", "ब", "ब", "ब्", "भ", "भ्", "म", "म", "म्",
+        "य", "य्", "र", "ल", "ल", "ल्", "ळ", "व", "व", "व्",
+        "श", "श्", "ष", "ष्", "स", "स", "स्", "ह",
+        "ीं", "्र",
+        "द्द", "ट्ट", "ट्ठ", "ड्ड", "कृ", "भ", "्य", "ड्ढ", "झ्", "क्र", "त्त्", "श", "श्",
+        "ॉ", "ो", "ौ", "ा", "ी", "ु", "ू", "ृ", "े", "ै",
+        "ं", "ँ", "ः", "ॅ", "ऽ", "ऽ", "ऽ", "ऽ", "्र", "्", "?", "़", ":",
+        "‘", "’", "“", "”", ";", "(", ")", "{", "}", "=", "।", ".", "-", "µ", "॰", ",", "् ", "/",
+        "द्ध", "ह्ल", "्र"
+      ];
+
+      let txt = inputText;
+
+      // चंद्र आकार + ऑ सुधार
+      txt = txt.replace(/vkW/g, "ऑ").replace(/kW/g, "ॉ");
+
+      // मुख्य प्रतिस्थापन
+      for (let i = 0; i < kdArr.length; i++) {
+        if (txt.includes(kdArr[i])) {
+          txt = txt.split(kdArr[i]).join(uniArr[i]);
+        }
+      }
+
+      // विशेष संयुक्ताक्षर सुधार: '±' (िं / ं) व 'Æ' (र् + ि)
+      txt = txt.replace(/±/g, "Zं");
+      txt = txt.replace(/Æ/g, "र्f");
+
+      // 1) छोटी 'ि' ('f') को व्यंजन समूह के ठीक बाद ले जाना
+      // व्यंजन + नुक़्ता + (हलंत + व्यंजन)* के बाद 'ि' लगेगा
+      const cons = "[क-हक़-य़ळ]";
+      const reChhotiI = new RegExp(`f((?:${cons}़?्)*${cons}़?)`, "g");
+      txt = txt.replace(reChhotiI, "$1ि");
+      // यदि 'f' अभी भी बचा हो तो
+      txt = txt.replace(/f/g, "ि");
+
+      // 2) रेफ़ 'Z' को पिछले व्यंजन समूह से पहले 'र्' के रूप में ले जाना
+      // मात्राएँ और अनुस्वार छोड़कर ठीक पहले वाले व्यंजन (व उसके आधे व्यंजनों) से पहले जाए
+      const matras = "[ािीुूृेैोौंँःॅॉ]*";
+      const reReph = new RegExp(`((?:${cons}़?्)*${cons}़?${matras})Z`, "g");
+      let safety = 0;
+      while (txt.includes("Z") && safety < 20) {
+        const next = txt.replace(reReph, "र्$1");
+        if (next === txt) break;
+        txt = next;
+        safety++;
+      }
+      txt = txt.replace(/Z/g, "र्");
+
+      // मात्रा व हलंत क्रम की सूक्ष्म सफ़ाई
+      txt = txt.replace(/्ा/g, ""); // हलंत + आ की मात्रा = पूर्ण व्यंजन
+      txt = txt.replace(/([क-हक़-य़ळ]़?)्([ाीुूृेैोौॉॅ])/g, "$1$2");
+      txt = txt.replace(/अा/g, "आ").replace(/अो/g, "ओ").replace(/अौ/g, "औ").replace(/एे/g, "ऐ");
+
+      return txt;
+    }
+
+    // ==================== 2. Unicode (Mangal) ➔ Kruti Dev 010 ====================
+    function unicodeToKrutiDev(inputText) {
+      if (!inputText) return "";
+
+      let txt = inputText;
+
+      // देवनागरी अंकों को मानक अंकों में सामान्य करना (ताकि Kruti Dev प्रिंट में सही दिखें)
+      const devDigits = "०१२३४५६७८९";
+      txt = txt.replace(/[०-९]/g, (d) => String(devDigits.indexOf(d)));
+
+      // Nukta संयुक्त अक्षरों को मानक रूप में लाना
+      txt = txt
+        .replace(/क़/g, "क\u093C").replace(/ख़/g, "ख\u093C").replace(/ग़/g, "ग\u093C")
+        .replace(/ज़/g, "ज\u093C").replace(/ड़/g, "ड\u093C").replace(/ढ़/g, "ढ\u093C")
+        .replace(/फ़/g, "फ\u093C").replace(/य़/g, "य\u093C");
+
+      const cons = "[क-हळ]";
+      const matras = "[ािीुूृेैोौंँःॅॉ]*";
+
+      // 1) रेफ़ ('र्' जो पहले से '्' से जुड़ा न हो) को अगले व्यंजन समूह + मात्राओं के बाद 'Z' के रूप में ले जाना
+      // जैसे: निर्मित -> निमिZत, आशीर्वाद -> आशीवाZद, अर्द्ध -> अद्धZ
+      const reUniReph = new RegExp(`(?<!्)र्((?:${cons}़?्)*${cons}़?${matras})`, "g");
+      let guard = 0;
+      while (guard < 15) {
+        const next = txt.replace(reUniReph, "$1Z");
+        if (next === txt) break;
+        txt = next;
+        guard++;
+      }
+
+      // 2) छोटी 'ि' को पूरे व्यंजन समूह से पहले 'f' के रूप में ले जाना
+      // जैसे: निश्चित -> निfश्चत, स्थिति -> fस्थfत, द्वितीय -> fद्वतीय, आश्रित -> आfश्रत
+      const reUniI = new RegExp(`((?:${cons}़?्)*${cons}़?)ि`, "g");
+      txt = txt.replace(reUniI, "f$1");
+
+      // 3) संयुक्ताक्षर और मुख्य अक्षर मैपिंग (लंबे पैटर्न पहले)
+      const pairs = [
+        // विराम चिह्न व कोष्ठक
+        ["‘", "^"], ["’", "*"], ["“", "Þ"], ["”", "ß"],
+        ["(", "¼"], [")", "½"], ["{", "¿"], ["}", "À"], ["=", "¾"],
+        ["।", "A"], ["?", "\\"], ["-", "&"], [",", "]"], [".", "-"], [";", "("], ["॰", "ñ"],
+
+        // विशेष संयुक्त व रकार अक्षर
+        ["क्ष्", "{"], ["क्ष", "{k"],
+        ["त्र्", "«"], ["त्र", "="],
+        ["ज्ञ", "K"], ["श्र", "J"],
+        ["क्र", "Ø"], ["प्र", "iz"], ["द्र", "æ"], ["फ्र", "Ú"], ["कृ", "Ñ"],
+        ["ट्ट", "Í"], ["ट्ठ", "Î"], ["ड्ड", "Ï"], ["ढ्ढ", "Ð"],
+        ["ट्र", "Vª"], ["ठ्र", "Bª"], ["ड्र", "Mª"], ["ढ्र", "<ª"],
+        ["त्त", "Ùk"], ["त्त्", "Ù"], ["क्त", "ä"],
+        ["द्द", "í"], ["द्ध", ")"], ["द्य", "|"], ["द्व", "}"],
+        ["ह्न", "à"], ["ह्म", "á"], ["ह्य", "â"], ["ह्र", "ã"], ["ह्व", "å"], ["ह्ल", "´"], ["ह्", "º"],
+        ["रु", "#"], ["रू", ":"],
+        ["श्व", "Üo"], ["श्च", "Üp"], ["श्ल", "Üy"],
+
+        // नुक़्ता वाले अक्षर
+        ["क\u093C", "d+"], ["ख\u093C", "[k+"], ["ग\u093C", "x+"],
+        ["ज\u093C", "t+"], ["ड\u093C", "M+"], ["ढ\u093C", "<+"],
+        ["फ\u093C", "Q+"], ["य\u093C", ";+"],
+
+        // स्वर
+        ["ऑ", "vkW"], ["औ", "vkS"], ["ओ", "vks"], ["आ", "vk"], ["अ", "v"],
+        ["ई", "bZ"], ["इ", "b"], ["ऊ", "Å"], ["उ", "m"],
+        ["ऐ", ",s"], ["ए", ","], ["ऋ", "_"],
+
+        // आधे व्यंजन (व्यंजन + हलंत)
+        ["क्", "D"], ["ख्", "["], ["ग्", "X"], ["घ्", "?"],
+        ["च्", "P"], ["ज्", "T"], ["झ्", "÷"],
+        ["ण्", "."], ["त्", "R"], ["थ्", "F"], ["ध्", "/"], ["न्", "U"],
+        ["प्", "I"], ["फ्", "¶"], ["ब्", "C"], ["भ्", "H"], ["म्", "E"],
+        ["य्", "¸"], ["ल्", "Y"], ["व्", "O"],
+        ["श्", "'"], ["ष्", "\""], ["स्", "L"],
+
+        // रकार (व्यंजन के बाद ् + र) — चूँकि आधे व्यंजन ऊपर बदल चुके, रकार को उससे पहले संभालना बेहतर है;
+        // इसलिए नीचे विशेष रकार सुधार भी लागू किया गया है।
+
+        // पूर्ण व्यंजन
+        ["क", "d"], ["ख", "[k"], ["ग", "x"], ["घ", "?k"], ["ङ", "³"],
+        ["च", "p"], ["छ", "N"], ["ज", "t"], ["झ", ">"], ["ञ", "¥"],
+        ["ट", "V"], ["ठ", "B"], ["ड", "M"], ["ढ", "<"], ["ण", ".k"],
+        ["त", "r"], ["थ", "Fk"], ["द", "n"], ["ध", "/k"], ["न", "u"],
+        ["प", "i"], ["फ", "Q"], ["ब", "c"], ["भ", "Hk"], ["म", "e"],
+        ["य", ";"], ["र", "j"], ["ल", "y"], ["ळ", "G"], ["व", "o"],
+        ["श", "'k"], ["ष", "\"k"], ["स", "l"], ["ह", "g"],
+
+        // मात्राएँ व चिह्न
+        ["ॉ", "kW"], ["ो", "ks"], ["ौ", "kS"], ["ा", "k"],
+        ["ी", "h"], ["ु", "q"], ["ू", "w"], ["ृ", "`"],
+        ["े", "s"], ["ै", "S"], ["ॅ", "W"],
+        ["ं", "a"], ["ँ", "¡"], ["ः", "%"], ["्", "~"], ["़", "+"], ["ऽ", "•"]
+      ];
+
+      // रकार (ग्र, ब्र, व्र, म्र, स्र, भ्र, च्र, ज्र, न्र, ध्र, थ्र, ख्र, घ्र) को पहले बदलें ताकि 'X'+'j' न बने
+      const rakarMap = [
+        ["ख्र", "[kz"], ["ग्र", "xz"], ["घ्र", "?kz"], ["च्र", "pz"], ["ज्र", "tz"],
+        ["थ्र", "Fkz"], ["ध्र", "/kz"], ["न्र", "uz"], ["ब्र", "cz"], ["भ्र", "Hkz"],
+        ["म्र", "ez"], ["व्र", "oz"], ["स्र", "lz"]
+      ];
+      for (const [u, k] of rakarMap) {
+        if (txt.includes(u)) txt = txt.split(u).join(k);
+      }
+
+      for (const [u, k] of pairs) {
+        if (txt.includes(u)) txt = txt.split(u).join(k);
+      }
+
+      // 'f' के तुरंत बाद 'Z' कभी नहीं आना चाहिए — सुरक्षात्मक जांच
+      txt = txt.replace(/Z([a¡])/g, "$1Z");
+
+      return txt;
+    }
+
+    // ==================== UI कंट्रोलर्स ====================
+    function updateCounts() {
+      const countStats = (s) => {
+        const t = s.trim();
+        const words = t ? t.split(/\s+/).length : 0;
+        return `शब्द: ${words} | अक्षर: ${s.length}`;
+      };
+      document.getElementById("uniStats").textContent = countStats(uniBox.value);
+      document.getElementById("kdStats").textContent = countStats(kdBox.value);
+    }
+
+    function doUnicodeToKruti(notify = false) {
+      kdBox.value = unicodeToKrutiDev(uniBox.value);
+      updateCounts();
+      if (notify) showToast("✅ Mangal ➔ Kruti Dev 010 में बदल दिया गया!");
+    }
+
+    function doKrutiToUnicode(notify = false) {
+      uniBox.value = krutiDevToUnicode(kdBox.value);
+      updateCounts();
+      if (notify) showToast("✅ Kruti Dev 010 ➔ Mangal (Unicode) में बदल दिया गया!");
+    }
+
+    uniBox.addEventListener("input", () => {
+      if (document.getElementById("chkLiveConvert").checked) doUnicodeToKruti(false);
+      else updateCounts();
+    });
+
+    kdBox.addEventListener("input", () => {
+      if (document.getElementById("chkLiveConvert").checked) doKrutiToUnicode(false);
+      else updateCounts();
+    });
+
+    document.getElementById("chkKrutiVisual").addEventListener("change", (e) => {
+      kdBox.classList.toggle("kruti-font-preview", e.target.checked);
+      kdBox.classList.toggle("kruti-raw-code", !e.target.checked);
+    });
+
+    document.getElementById("slFontSize").addEventListener("input", (e) => {
+      const sz = e.target.value + "px";
+      uniBox.style.fontSize = sz;
+      kdBox.style.fontSize = sz;
+      document.getElementById("fontSizeVal").textContent = sz;
+    });
+
+    async function copyBox(id, label) {
+      const val = document.getElementById(id).value;
+      if (!val.trim()) { showToast("⚠️ कॉपी करने के लिए कोई टेक्स्ट नहीं है!"); return; }
+      try {
+        await navigator.clipboard.writeText(val);
+        showToast(`📋 ${label} टेक्स्ट कॉपी हो गया!`);
+      } catch (_) {
+        const el = document.getElementById(id);
+        el.select();
+        document.execCommand("copy");
+        showToast(`📋 ${label} टेक्स्ट कॉपी हो गया!`);
+      }
+    }
+
+    function downloadTxt(id, name) {
+      const val = document.getElementById(id).value;
+      if (!val.trim()) { showToast("⚠️ बॉक्स खाली है!"); return; }
+      const blob = new Blob([val], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${name}_${Date.now()}.txt`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      showToast("📥 .txt फ़ाइल डाउनलोड हो गई!");
+    }
+
+    function clearOne(id) {
+      document.getElementById(id).value = "";
+      updateCounts();
+    }
+
+    function clearBoth() {
+      uniBox.value = "";
+      kdBox.value = "";
+      updateCounts();
+      showToast("🗑️ दोनों बॉक्स साफ़ कर दिए गए");
+    }
+
+    function insertSampleText() {
+      uniBox.value =
+        "कार्यालय जिला प्रशासन, मध्यप्रदेश\n\n" +
+        "विषय: प्रमाण-पत्र एवं आवेदन प्रक्रिया के संबंध में सूचना।\n\n" +
+        "महोदय,\n" +
+        "अवगत कराना है कि सभी आवेदकों के दस्तावेज़ों का परीक्षण एवं सत्यापन समय-सीमा के अंतर्गत किया जा रहा है। कृपया अपने आधार, प्रशिक्षण प्रमाण-पत्र तथा बैंक विवरण की स्वच्छ प्रतिलिपि प्रस्तुत करें।";
+      doUnicodeToKruti(true);
+    }
+
+    updateCounts();
+  </script>
+</body>
+</html>

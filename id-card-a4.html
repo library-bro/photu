@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ID कार्ड 1-पेज A4 प्रिंट मेकर | Broducate</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --dark: #0f172a;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+
+    .layout {
+      max-width: 1800px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(420px, 1.02fr) minmax(0, 0.98fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    .title-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 11px;
+      margin-bottom: 12px;
+      border-bottom: 1.5px solid #e2e8f0;
+    }
+
+    .title-bar h2 { font-size: 1.03rem; font-weight: 800; }
+
+    .pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .pill-blue { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .pill-amber { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+    .pill-green { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+
+    /* फ्रंट और बैक एडिटर ग्रिड */
+    .sides-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .side-box {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .side-box.active-paste {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .side-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 6px;
+    }
+
+    .side-title {
+      font-size: 0.8rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-front { background: #2563eb; }
+    .dot-back { background: #10b981; }
+
+    .upload-strip {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .upload-label-btn {
+      flex: 1;
+      background: #eff6ff;
+      border: 1.5px dashed #3b82f6;
+      color: #1d4ed8;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 7px 8px;
+      border-radius: 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .upload-label-btn:hover { background: #dbeafe; }
+    .upload-label-btn input { display: none; }
+
+    .canvas-frame {
+      width: 100%;
+      background: #ffffff;
+      border: 1.5px solid #94a3b8;
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+      cursor: grab;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+    }
+
+    .canvas-frame:active { cursor: grabbing; }
+
+    .canvas-frame canvas {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 85 / 54;
+      display: block;
+      touch-action: none;
+    }
+
+    .side-mini-tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      padding: 5px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: #1e293b;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.14s;
+    }
+
+    .mini-btn:hover { background: #e2e8f0; }
+    .mini-btn.on { background: #2563eb; color: #fff; border-color: #2563eb; }
+
+    /* त्वरित विकल्प और जोड़ें बटन */
+    .options-bar {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) { filter: brightness(0.96); transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
+    .btn-dark { background: var(--dark); border-color: var(--dark); color: #fff; }
+    .btn-warning { background: var(--warning); border-color: var(--warning); color: #0f172a; }
+    .btn-danger { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
+
+    .add-actions-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    /* शीट में जुड़े कार्डों की सूची */
+    .queue-box {
+      border-top: 1.5px solid #e2e8f0;
+      padding-top: 12px;
+    }
+
+    .queue-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #334155;
+    }
+
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .queue-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 6px 9px;
+    }
+
+    .queue-thumbs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .queue-thumbs img {
+      width: 54px;
+      height: 34px;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid #94a3b8;
+      background: #fff;
+    }
+
+    .queue-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .queue-sub {
+      font-size: 0.69rem;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .queue-empty {
+      text-align: center;
+      padding: 16px;
+      font-size: 0.8rem;
+      color: #64748b;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 9px;
+    }
+
+    /* दायाँ A4 प्रीव्यू पैनल */
+    .sheet-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .ctrl-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    select {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: #ffffff;
+      color: var(--text);
+      outline: none;
+    }
+
+    .a4-stage {
+      background: #cbd5e1;
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow: auto;
+      min-height: 580px;
+      max-height: 76vh;
+    }
+
+    #a4PreviewCanvas {
+      background: #ffffff;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.24);
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .tip-note {
+      font-size: 0.74rem;
+      color: #64748b;
+      margin-top: 8px;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s;
+      z-index: 90;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 1120px) {
+      .layout { grid-template-columns: 1fr; }
+      .a4-stage { max-height: none; min-height: 400px; }
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 8px; }
+      .card { padding: 12px; }
+      .sides-grid { grid-template-columns: 1fr; }
+      .add-actions-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="layout">
+    <!-- ==================== बायाँ पैनल: कार्ड अपलोड व एडजस्ट ==================== -->
+    <div class="card">
+      <div class="title-bar">
+        <h2>🖨️ ID कार्ड 1-पेज A4 प्रिंट मेकर</h2>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span class="pill pill-blue">8.5 × 5.4 cm</span>
+          <span class="pill pill-green" id="slotCounterPill">0 / 5 कार्ड</span>
+        </div>
+      </div>
+
+      <!-- फ्रंट व बैक बॉक्स -->
+      <div class="sides-grid">
+        <!-- FRONT -->
+        <div class="side-box active-paste" id="boxFront" onclick="setActivePasteSide('front')">
+          <div class="side-header">
+            <span class="side-title"><span class="dot dot-front"></span> फ्रंट (आगे का हिस्सा)</span>
+            <button type="button" class="mini-btn" onclick="clearSide('front', event)">✕ साफ़</button>
+          </div>
+
+          <div class="upload-strip">
+            <label class="upload-label-btn">
+              <input type="file" id="inFront" accept="image/*" />
+              📷 फ्रंट फोटो चुनें (या Ctrl+V)
+            </label>
+          </div>
+
+          <div class="canvas-frame" id="frameFront">
+            <canvas id="cvFront" width="510" height="324"></canvas>
+          </div>
+
+          <div class="side-mini-tools">
+            <div style="display:flex; gap:4px;">
+              <button type="button" class="mini-btn" onclick="stepZoom('front', -0.06)">➖</button>
+              <button type="button" class="mini-btn" onclick="stepZoom('front', 0.06)">➕</button>
+              <button type="button" class="mini-btn" onclick="rotateSide('front', 90)">↻ 90°</button>
+            </div>
+            <div style="display:flex; gap:4px;">
+              <button type="button" class="mini-btn" id="btnFitFront" onclick="toggleFitMode('front')" title="Fill / Fit बदलें">⤢ फ़िट</button>
+              <button type="button" class="mini-btn" id="btnCleanFront" onclick="toggleClean('front')" title="अंधेरी फोटो साफ करें">✨ क्लीन</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- BACK -->
+        <div class="side-box" id="boxBack" onclick="setActivePasteSide('back')">
+          <div class="side-header">
+            <span class="side-title"><span class="dot dot-back"></span> बैक (पीछे का हिस्सा)</span>
+            <button type="button" class="mini-btn" onclick="clearSide('back', event)">✕ साफ़</button>
+          </div>
+
+          <div class="upload-strip">
+            <label class="upload-label-btn" style="border-color:#10b981; color:#047857; background:#ecfdf5;">
+              <input type="file" id="inBack" accept="image/*" />
+              📷 बैक फोटो चुनें (या Ctrl+V)
+            </label>
+          </div>
+
+          <div class="canvas-frame" id="frameBack">
+            <canvas id="cvBack" width="510" height="324"></canvas>
+          </div>
+
+          <div class="side-mini-tools">
+            <div style="display:flex; gap:4px;">
+              <button type="button" class="mini-btn" onclick="stepZoom('back', -0.06)">➖</button>
+              <button type="button" class="mini-btn" onclick="stepZoom('back', 0.06)">➕</button>
+              <button type="button" class="mini-btn" onclick="rotateSide('back', 90)">↻ 90°</button>
+            </div>
+            <div style="display:flex; gap:4px;">
+              <button type="button" class="mini-btn" id="btnFitBack" onclick="toggleFitMode('back')" title="Fill / Fit बदलें">⤢ फ़िट</button>
+              <button type="button" class="mini-btn" id="btnCleanBack" onclick="toggleClean('back')" title="अंधेरी फोटो साफ करें">✨ क्लीन</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- विकल्प पट्टी -->
+      <div class="options-bar">
+        <label class="check-label">
+          <input type="checkbox" id="chkAutoClear" checked />
+          <span>जोड़ने के बाद अगले ग्राहक हेतु एडिटर खाली करें</span>
+        </label>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="mini-btn" onclick="swapFrontBack()">⇄ फ्रंट-बैक बदलें</button>
+          <button type="button" class="mini-btn" onclick="autoCleanBoth()">✨ दोनों साफ करें</button>
+        </div>
+      </div>
+
+      <!-- A4 शीट पर जोड़ने के मुख्य बटन -->
+      <div class="add-actions-grid">
+        <button type="button" id="btnAddRow" class="btn btn-primary" onclick="addCardRowToSheet()">
+          ➕ A4 शीट पर जोड़ें (ग्राहक कार्ड)
+        </button>
+        <button type="button" class="btn" onclick="fillRemainingWithCurrent()" title="एक ही कार्ड से बाकी स्लॉट भरें">
+          ⚡ कॉपी भरें
+        </button>
+        <button type="button" class="btn btn-danger" onclick="clearWholeSheet()">
+          🗑️ शीट खाली करें
+        </button>
+      </div>
+
+      <!-- शीट पर जुड़े ग्राहकों के कार्ड -->
+      <div class="queue-box">
+        <div class="queue-head">
+          <span>📋 वर्तमान A4 शीट पर सेट कार्ड (अलग-अलग ग्राहक जोड़ें)</span>
+          <span class="pill pill-amber" id="paperSaveNote">1 A4 पेज में 5 कार्ड तक</span>
+        </div>
+        <div id="queueList" class="queue-list">
+          <div class="queue-empty">
+            अभी शीट खाली है। ऊपर फ्रंट व बैक फोटो डालें और <strong>"➕ A4 शीट पर जोड़ें"</strong> दबाएँ।
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== दायाँ पैनल: लाइव A4 प्रिंट शीट ==================== -->
+    <div class="card">
+      <div class="sheet-controls">
+        <div class="ctrl-group">
+          <select id="selCapacity" onchange="onLayoutSettingChange()">
+            <option value="5" selected>A4 पेपर सेवर: 5 कार्ड (10 फेस)</option>
+            <option value="4">A4 आसान कटिंग: 4 कार्ड (8 फेस)</option>
+          </select>
+
+          <select id="selBorderStyle" onchange="onLayoutSettingChange()">
+            <option value="thin_cut" selected>पतला बॉर्डर + कट लाइन</option>
+            <option value="cut_only">केवल डैश्ड कट लाइन</option>
+            <option value="thin_only">केवल पतला काला बॉर्डर</option>
+            <option value="none">बिना बॉर्डर</option>
+          </select>
+
+          <select id="selColorMode" onchange="onLayoutSettingChange()">
+            <option value="color" selected>रंगीन (Color)</option>
+            <option value="bw">ब्लैक & व्हाइट (B&W)</option>
+          </select>
+        </div>
+
+        <div class="ctrl-group">
+          <button type="button" id="btnDownloadJpg" class="btn btn-success" onclick="downloadA4Jpg()" disabled>📥 A4 JPG</button>
+          <button type="button" id="btnDownloadPdf" class="btn btn-primary" onclick="downloadA4Pdf()" disabled>📄 A4 PDF</button>
+          <button type="button" id="btnPrintA4" class="btn btn-dark" onclick="printA4Sheet()" disabled>🖨️ A4 प्रिंट</button>
+        </div>
+      </div>
+
+      <div class="a4-stage">
+        <canvas id="a4PreviewCanvas" width="794" height="1123"></canvas>
+      </div>
+      <p class="tip-note">
+        * प्रत्येक कार्ड सटीक <strong>8.5 × 5.4 cm (85 × 54 mm)</strong> में सेट है। प्रिंट डायलॉग में Scale को <strong>100% / Actual Size</strong> रखें।
+      </p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // ---------- मास्टर कॉन्फ़िग (PDF फ़ुटर ब्रांडिंग हुक हेतु) ----------
+    let suiteConfig = { brand: { logoDataUrl: "" }, pdfFooterBranding: { enabled: false } };
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "BRODUCATE_CONFIG_SYNC" && e.data.config) suiteConfig = e.data.config;
+    });
+    try {
+      if (window.parent && window.parent.BRODUCATE_SUITE) suiteConfig = window.parent.BRODUCATE_SUITE.getConfig();
+    } catch (_) {}
+    window.parent?.postMessage({ type: "BRODUCATE_REQUEST_CONFIG" }, "*");
+
+    // ---------- सटीक ID कार्ड व A4 स्थिरांक ----------
+    const A4_W_MM = 210;
+    const A4_H_MM = 297;
+    const CARD_W_MM = 85.0; // 8.5 cm
+    const CARD_H_MM = 54.0; // 5.4 cm
+
+    const ED_W = 510; // 85 * 6
+    const ED_H = 324; // 54 * 6
+
+    let activePasteSide = "front";
+    let sheetRows = []; // [{ id, label, frontDataUrl, backDataUrl }]
+    let rowCounter = 1;
+
+    const sideState = {
+      front: { img: null, x: 0, y: 0, scale: 1, rotation: 0, fitMode: "cover", clean: false },
+      back:  { img: null, x: 0, y: 0, scale: 1, rotation: 0, fitMode: "cover", clean: false }
+    };
+
+    const canvases = {
+      front: document.getElementById("cvFront"),
+      back:  document.getElementById("cvBack")
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._tm);
+      t._tm = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function setActivePasteSide(side) {
+      activePasteSide = side;
+      document.getElementById("boxFront").classList.toggle("active-paste", side === "front");
+      document.getElementById("boxBack").classList.toggle("active-paste", side === "back");
+    }
+
+    // ---------- इमेज लोड, ड्रैग-ड्रॉप और Ctrl+V पेस्ट ----------
+    function loadSideFile(side, file) {
+      if (!file || !file.type.startsWith("image/")) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const st = sideState[side];
+          st.img = img;
+          st.rotation = 0;
+          st.fitMode = "cover";
+          st.clean = false;
+          fitImageInSide(side);
+          updateSideToolButtons(side);
+          drawSideEditor(side);
+          showToast(side === "front" ? "✅ फ्रंट फोटो सेट हो गई" : "✅ बैक फोटो सेट हो गई");
+          // फ्रंट अपलोड होते ही बैक को एक्टिव कर दें ताकि दूसरा Ctrl+V सीधे बैक में जाए
+          if (side === "front" && !sideState.back.img) setActivePasteSide("back");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById("inFront").addEventListener("change", (e) => {
+      if (e.target.files[0]) loadSideFile("front", e.target.files[0]);
+      e.target.value = "";
+    });
+    document.getElementById("inBack").addEventListener("change", (e) => {
+      if (e.target.files[0]) loadSideFile("back", e.target.files[0]);
+      e.target.value = "";
+    });
+
+    ["front", "back"].forEach((side) => {
+      const box = document.getElementById(side === "front" ? "boxFront" : "boxBack");
+      box.addEventListener("dragover", (e) => { e.preventDefault(); setActivePasteSide(side); });
+      box.addEventListener("drop", (e) => {
+        e.preventDefault();
+        if (e.dataTransfer.files[0]) loadSideFile(side, e.dataTransfer.files[0]);
+      });
+    });
+
+    window.addEventListener("paste", (e) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type.startsWith("image/")) {
+          const blob = item.getAsFile();
+          if (blob) loadSideFile(activePasteSide, blob);
+          break;
+        }
+      }
+    });
+
+    // ---------- ऑटो-क्रॉप / फ़िट व कैनवास रेंडरिंग ----------
+    function fitImageInSide(side) {
+      const st = sideState[side];
+      if (!st.img) return;
+      const isRot = st.rotation % 180 !== 0;
+      const effW = isRot ? st.img.naturalHeight : st.img.naturalWidth;
+      const effH = isRot ? st.img.naturalWidth : st.img.naturalHeight;
+      const sx = ED_W / effW;
+      const sy = ED_H / effH;
+      st.scale = st.fitMode === "cover" ? Math.max(sx, sy) : Math.min(sx, sy);
+      st.x = ED_W / 2;
+      st.y = ED_H / 2;
+    }
+
+    function renderSideToCanvas(side, targetCanvas) {
+      const st = sideState[side];
+      const ctx = targetCanvas.getContext("2d");
+      const cw = targetCanvas.width;
+      const ch = targetCanvas.height;
+      const mul = cw / ED_W;
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, cw, ch);
+
+      if (!st.img) {
+        // प्लेसहोल्डर टेक्स्ट (केवल एडिटर प्रीव्यू पर)
+        if (cw === ED_W) {
+          ctx.fillStyle = "#f8fafc";
+          ctx.fillRect(0, 0, cw, ch);
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.setLineDash([8, 6]);
+          ctx.lineWidth = 2;
+          ctx.strokeRect(12, 12, cw - 24, ch - 24);
+          ctx.setLineDash([]);
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "700 20px 'Segoe UI', 'Noto Sans Devanagari', sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(side === "front" ? "फ्रंट ID फोटो यहाँ दिखेगी" : "बैक ID फोटो यहाँ दिखेगी", cw / 2, ch / 2 - 10);
+          ctx.font = "600 13px 'Segoe UI', sans-serif";
+          ctx.fillText("8.5 × 5.4 cm ऑटो-सेट बॉक्स", cw / 2, ch / 2 + 18);
+        }
+        return false;
+      }
+
+      ctx.save();
+      if (st.clean) {
+        ctx.filter = "contrast(1.28) brightness(1.12) saturate(1.12)";
+      }
+      ctx.translate(st.x * mul, st.y * mul);
+      ctx.rotate((st.rotation * Math.PI) / 180);
+      const dw = st.img.naturalWidth * st.scale * mul;
+      const dh = st.img.naturalHeight * st.scale * mul;
+      ctx.drawImage(st.img, -dw / 2, -dh / 2, dw, dh);
+      ctx.restore();
+      return true;
+    }
+
+    function drawSideEditor(side) {
+      renderSideToCanvas(side, canvases[side]);
+    }
+
+    function exportSideHighResDataUrl(side) {
+      if (!sideState[side].img) return null;
+      // 300 DPI पर 85 × 54 mm = 1004 × 638 px
+      const hi = document.createElement("canvas");
+      hi.width = 1004;
+      hi.height = 638;
+      renderSideToCanvas(side, hi);
+      return hi.toDataURL("image/jpeg", 0.96);
+    }
+
+    function updateSideToolButtons(side) {
+      const st = sideState[side];
+      const fitBtn = document.getElementById(side === "front" ? "btnFitFront" : "btnFitBack");
+      const clnBtn = document.getElementById(side === "front" ? "btnCleanFront" : "btnCleanBack");
+      fitBtn.textContent = st.fitMode === "cover" ? "⤢ फुल" : "⊡ फ़िट";
+      clnBtn.classList.toggle("on", st.clean);
+    }
+
+    function stepZoom(side, delta) {
+      if (!sideState[side].img) return;
+      sideState[side].scale = Math.max(0.05, sideState[side].scale * (1 + delta));
+      drawSideEditor(side);
+    }
+
+    function rotateSide(side, deg) {
+      if (!sideState[side].img) return;
+      sideState[side].rotation = (sideState[side].rotation + deg) % 360;
+      fitImageInSide(side);
+      drawSideEditor(side);
+    }
+
+    function toggleFitMode(side) {
+      if (!sideState[side].img) return;
+      sideState[side].fitMode = sideState[side].fitMode === "cover" ? "contain" : "cover";
+      fitImageInSide(side);
+      updateSideToolButtons(side);
+      drawSideEditor(side);
+    }
+
+    function toggleClean(side) {
+      if (!sideState[side].img) return;
+      sideState[side].clean = !sideState[side].clean;
+      updateSideToolButtons(side);
+      drawSideEditor(side);
+    }
+
+    function autoCleanBoth() {
+      let changed = false;
+      ["front", "back"].forEach((s) => {
+        if (sideState[s].img) {
+          sideState[s].clean = true;
+          updateSideToolButtons(s);
+          drawSideEditor(s);
+          changed = true;
+        }
+      });
+      if (changed) showToast("✨ फोटो साफ व चमकदार कर दी गई!");
+    }
+
+    function swapFrontBack() {
+      const tmp = { ...sideState.front };
+      sideState.front = { ...sideState.back };
+      sideState.back = tmp;
+      updateSideToolButtons("front");
+      updateSideToolButtons("back");
+      drawSideEditor("front");
+      drawSideEditor("back");
+      showToast("⇄ फ्रंट और बैक आपस में बदल दिए गए");
+    }
+
+    function clearSide(side, ev) {
+      if (ev) ev.stopPropagation();
+      sideState[side] = { img: null, x: 0, y: 0, scale: 1, rotation: 0, fitMode: "cover", clean: false };
+      updateSideToolButtons(side);
+      drawSideEditor(side);
+    }
+
+    // ---------- माउस / टच ड्रैग व व्हील ज़ूम ----------
+    function attachCanvasControls(side) {
+      const cv = canvases[side];
+      let dragging = false, lastX = 0, lastY = 0;
+
+      cv.addEventListener("pointerdown", (e) => {
+        if (!sideState[side].img) return;
+        e.preventDefault();
+        setActivePasteSide(side);
+        cv.setPointerCapture(e.pointerId);
+        dragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+      });
+
+      cv.addEventListener("pointermove", (e) => {
+        if (!dragging || !sideState[side].img) return;
+        const rect = cv.getBoundingClientRect();
+        const dx = (e.clientX - lastX) * (ED_W / Math.max(1, rect.width));
+        const dy = (e.clientY - lastY) * (ED_H / Math.max(1, rect.height));
+        sideState[side].x += dx;
+        sideState[side].y += dy;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        drawSideEditor(side);
+      });
+
+      const end = () => { dragging = false; };
+      cv.addEventListener("pointerup", end);
+      cv.addEventListener("pointercancel", end);
+
+      cv.addEventListener("wheel", (e) => {
+        if (!sideState[side].img) return;
+        e.preventDefault();
+        stepZoom(side, e.deltaY < 0 ? 0.05 : -0.05);
+      }, { passive: false });
+    }
+
+    // ---------- A4 शीट प्रबंधन (1 से 5 अलग-अलग कार्ड) ----------
+    function getCapacity() {
+      return parseInt(document.getElementById("selCapacity").value, 10) || 5;
+    }
+
+    function addCardRowToSheet() {
+      const cap = getCapacity();
+      if (sheetRows.length >= cap) {
+        showToast(`⚠️ A4 शीट भर चुकी है! अधिकतम ${cap} कार्ड ही आ सकते हैं।`);
+        return;
+      }
+      const fUrl = exportSideHighResDataUrl("front");
+      const bUrl = exportSideHighResDataUrl("back");
+      if (!fUrl && !bUrl) {
+        showToast("कृपया पहले कम से कम फ्रंट या बैक फोटो अपलोड करें!");
+        return;
+      }
+
+      sheetRows.push({
+        id: "row_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        label: `कार्ड #${rowCounter++}`,
+        frontDataUrl: fUrl,
+        backDataUrl: bUrl
+      });
+
+      if (document.getElementById("chkAutoClear").checked) {
+        clearSide("front");
+        clearSide("back");
+        setActivePasteSide("front");
+      }
+
+      refreshQueueAndSheet();
+      showToast(`✅ कार्ड A4 शीट पर जुड़ गया (${sheetRows.length}/${cap})`);
+    }
+
+    function fillRemainingWithCurrent() {
+      const cap = getCapacity();
+      const fUrl = exportSideHighResDataUrl("front");
+      const bUrl = exportSideHighResDataUrl("back");
+      if (!fUrl && !bUrl) {
+        showToast("पहले एडिटर में कार्ड की फोटो लोड करें!");
+        return;
+      }
+      if (sheetRows.length >= cap) {
+        showToast("शीट पहले से ही पूरी भरी हुई है!");
+        return;
+      }
+      while (sheetRows.length < cap) {
+        sheetRows.push({
+          id: "row_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          label: `कार्ड #${rowCounter++}`,
+          frontDataUrl: fUrl,
+          backDataUrl: bUrl
+        });
+      }
+      refreshQueueAndSheet();
+      showToast(`⚡ सभी ${cap} स्लॉट भर दिए गए!`);
+    }
+
+    function removeSheetRow(idx) {
+      sheetRows.splice(idx, 1);
+      refreshQueueAndSheet();
+    }
+
+    function moveSheetRow(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= sheetRows.length) return;
+      const [item] = sheetRows.splice(idx, 1);
+      sheetRows.splice(target, 0, item);
+      refreshQueueAndSheet();
+    }
+
+    function clearWholeSheet() {
+      if (!sheetRows.length) return;
+      sheetRows = [];
+      rowCounter = 1;
+      refreshQueueAndSheet();
+      showToast("🗑️ A4 शीट खाली कर दी गई");
+    }
+
+    function onLayoutSettingChange() {
+      const cap = getCapacity();
+      document.getElementById("paperSaveNote").textContent = `1 A4 पेज में ${cap} कार्ड तक`;
+      refreshQueueAndSheet();
+    }
+
+    function refreshQueueAndSheet() {
+      const cap = getCapacity();
+      const visibleCount = Math.min(sheetRows.length, cap);
+      document.getElementById("slotCounterPill").textContent = `${visibleCount} / ${cap} कार्ड`;
+
+      const hasAny = sheetRows.length > 0;
+      document.getElementById("btnDownloadJpg").disabled = !hasAny;
+      document.getElementById("btnDownloadPdf").disabled = !hasAny;
+      document.getElementById("btnPrintA4").disabled = !hasAny;
+
+      const list = document.getElementById("queueList");
+      if (!hasAny) {
+        list.innerHTML = `<div class="queue-empty">अभी शीट खाली है। ऊपर फ्रंट व बैक फोटो डालें और <strong>"➕ A4 शीट पर जोड़ें"</strong> दबाएँ।</div>`;
+      } else {
+        list.innerHTML = "";
+        sheetRows.forEach((row, idx) => {
+          const isOverflow = idx >= cap;
+          const div = document.createElement("div");
+          div.className = "queue-item";
+          if (isOverflow) div.style.opacity = "0.5";
+
+          const fImg = row.frontDataUrl ? `<img src="${row.frontDataUrl}" alt="F">` : `<div style="width:54px;height:34px;border:1px dashed #94a3b8;border-radius:4px;font-size:9px;display:flex;align-items:center;justify-content:center;color:#94a3b8;">खाली</div>`;
+          const bImg = row.backDataUrl ? `<img src="${row.backDataUrl}" alt="B">` : `<div style="width:54px;height:34px;border:1px dashed #94a3b8;border-radius:4px;font-size:9px;display:flex;align-items:center;justify-content:center;color:#94a3b8;">खाली</div>`;
+
+          div.innerHTML = `
+            <div class="queue-thumbs">
+              ${fImg}
+              ${bImg}
+              <div>
+                <div class="queue-label">लाइन #${idx + 1} (${row.label})</div>
+                <div class="queue-sub">${isOverflow ? "⚠️ 5-कार्ड मोड चुनें" : (row.frontDataUrl && row.backDataUrl ? "फ्रंट + बैक सेट" : "सिंगल साइड")}</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:4px;">
+              <button type="button" class="mini-btn" onclick="moveSheetRow(${idx}, -1)" ${idx === 0 ? "disabled" : ""}>⬆</button>
+              <button type="button" class="mini-btn" onclick="moveSheetRow(${idx}, 1)" ${idx === sheetRows.length - 1 ? "disabled" : ""}>⬇</button>
+              <button type="button" class="mini-btn" style="color:#dc2626; border-color:#fca5a5;" onclick="removeSheetRow(${idx})">✕</button>
+            </div>
+          `;
+          list.appendChild(div);
+        });
+      }
+
+      renderA4Sheet(document.getElementById("a4PreviewCanvas"), false);
+    }
+
+    // ---------- सटीक A4 शीट रेंडरर (Preview और 300 DPI प्रिंट दोनों के लिए) ----------
+    function loadImgAsync(src) {
+      return new Promise((resolve) => {
+        if (!src) return resolve(null);
+        const im = new Image();
+        im.onload = () => resolve(im);
+        im.onerror = () => resolve(null);
+        im.src = src;
+      });
+    }
+
+    async function renderA4Sheet(targetCanvas, isExport) {
+      const cap = getCapacity();
+      const borderStyle = document.getElementById("selBorderStyle").value;
+      const isBW = document.getElementById("selColorMode").value === "bw";
+
+      const pxPerMm = isExport ? (300 / 25.4) : (794 / A4_W_MM);
+      targetCanvas.width = Math.round(A4_W_MM * pxPerMm);
+      targetCanvas.height = Math.round(A4_H_MM * pxPerMm);
+
+      const ctx = targetCanvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, targetCanvas.width, targetCanvas.height);
+
+      const gapX = 10.0; // फ्रंट और बैक के बीच 10 mm गैप
+      const marginX = (A4_W_MM - (CARD_W_MM * 2 + gapX)) / 2; // 15 mm दोनों ओर
+
+      // 5 कार्ड या 4 कार्ड के लिए सटीक वर्टिकल स्पेसिंग
+      const topMargin = cap === 5 ? 6.5 : 15.0;
+      const gapY = cap === 5 ? 3.2 : 14.0;
+
+      const cardW = CARD_W_MM * pxPerMm;
+      const cardH = CARD_H_MM * pxPerMm;
+
+      for (let r = 0; r < cap; r++) {
+        const row = sheetRows[r];
+        const y = (topMargin + r * (CARD_H_MM + gapY)) * pxPerMm;
+        const xFront = marginX * pxPerMm;
+        const xBack = (marginX + CARD_W_MM + gapX) * pxPerMm;
+
+        if (!row) {
+          // खाली स्लॉट गाइड (केवल प्रीव्यू पर, प्रिंट/एक्सपोर्ट में बिल्कुल सफेद)
+          if (!isExport) {
+            drawEmptyPreviewSlot(ctx, xFront, y, cardW, cardH, `स्लॉट ${r + 1} (फ्रंट)`);
+            drawEmptyPreviewSlot(ctx, xBack, y, cardW, cardH, `स्लॉट ${r + 1} (बैक)`);
+          }
+          continue;
+        }
+
+        const fImg = await loadImgAsync(row.frontDataUrl);
+        const bImg = await loadImgAsync(row.backDataUrl);
+
+        if (fImg) drawPlacedCard(ctx, fImg, xFront, y, cardW, cardH, borderStyle, isBW, pxPerMm);
+        if (bImg) drawPlacedCard(ctx, bImg, xBack, y, cardW, cardH, borderStyle, isBW, pxPerMm);
+
+        // मध्य कटिंग गाइड (यदि चुना हो)
+        if ((borderStyle === "thin_cut" || borderStyle === "cut_only") && (fImg || bImg)) {
+          ctx.save();
+          ctx.strokeStyle = "#94a3b8";
+          ctx.lineWidth = Math.max(0.8, 0.22 * pxPerMm);
+          ctx.setLineDash([2.2 * pxPerMm, 2.2 * pxPerMm]);
+          const midX = (marginX + CARD_W_MM + gapX / 2) * pxPerMm;
+          ctx.beginPath();
+          ctx.moveTo(midX, y - 1 * pxPerMm);
+          ctx.lineTo(midX, y + cardH + 1 * pxPerMm);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+    }
+
+    function drawEmptyPreviewSlot(ctx, x, y, w, h, label) {
+      ctx.save();
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([5, 5]);
+      ctx.strokeRect(x, y, w, h);
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "700 13px 'Segoe UI', 'Noto Sans Devanagari', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, x + w / 2, y + h / 2);
+      ctx.restore();
+    }
+
+    function drawPlacedCard(ctx, img, x, y, w, h, borderStyle, isBW, pxPerMm) {
+      ctx.save();
+      if (isBW) ctx.filter = "grayscale(100%) contrast(1.12)";
+      ctx.drawImage(img, x, y, w, h);
+      ctx.restore();
+
+      if (borderStyle === "thin_cut" || borderStyle === "thin_only") {
+        ctx.save();
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = Math.max(1, 0.28 * pxPerMm);
+        ctx.strokeRect(x, y, w, h);
+        ctx.restore();
+      } else if (borderStyle === "cut_only") {
+        ctx.save();
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = Math.max(0.9, 0.24 * pxPerMm);
+        ctx.setLineDash([2 * pxPerMm, 1.8 * pxPerMm]);
+        ctx.strokeRect(x, y, w, h);
+        ctx.restore();
+      }
+    }
+
+    // ---------- PDF फ़ुटर ब्रांडिंग हेल्पर (डैशबोर्ड से ON होने पर ही लागू) ----------
+    async function createPdfFooterStamp() {
+      const fb = suiteConfig?.pdfFooterBranding;
+      if (!fb || !fb.enabled) return null;
+      const logoSrc = fb.logoDataUrl || suiteConfig?.brand?.logoDataUrl || "";
+      const brandText = (fb.brandText || "Broducate").trim();
+      const siteText = (fb.siteText || "apps.broducate.com").trim();
+      let logoImg = null;
+      if (logoSrc) logoImg = await loadImgAsync(logoSrc);
+      const c = document.createElement("canvas");
+      c.width = 960; c.height = 54;
+      const ctx = c.getContext("2d");
+      ctx.globalAlpha = Math.min(1, Math.max(0.2, Number(fb.opacity) || 0.85));
+      ctx.fillStyle = "rgba(255,255,255,0.9)";
+      ctx.fillRect(0, 4, 960, 46);
+      ctx.font = "700 22px 'Segoe UI', Arial, sans-serif";
+      const sep = brandText && siteText ? "  •  " : "";
+      const bw = brandText ? ctx.measureText(brandText).width : 0;
+      const sw = sep ? ctx.measureText(sep).width : 0;
+      const siteW = siteText ? ctx.measureText(siteText).width : 0;
+      const lh = 30;
+      const lw = logoImg ? Math.min(110, (logoImg.width / Math.max(1, logoImg.height)) * lh) : 0;
+      const gap = logoImg ? 12 : 0;
+      let cx = (960 - (lw + gap + bw + sw + siteW)) / 2;
+      if (logoImg) { ctx.drawImage(logoImg, cx, 14, lw, lh); cx += lw + gap; }
+      ctx.textBaseline = "middle";
+      if (brandText) { ctx.fillStyle = "#0f172a"; ctx.fillText(brandText, cx, 30); cx += bw; }
+      if (sep) { ctx.fillStyle = "#94a3b8"; ctx.fillText(sep, cx, 30); cx += sw; }
+      if (siteText) { ctx.fillStyle = "#2563eb"; ctx.fillText(siteText, cx, 30); }
+      return { dataUrl: c.toDataURL("image/png"), ratio: 960 / 54, fontSizePt: Number(fb.fontSizePt) || 8 };
+    }
+
+    // ---------- 300 DPI डाउनलोड व सटीक A4 प्रिंट ----------
+    async function downloadA4Jpg() {
+      if (!sheetRows.length) return;
+      const hi = document.createElement("canvas");
+      await renderA4Sheet(hi, true);
+      const link = document.createElement("a");
+      link.download = `Broducate_IDCards_A4_${sheetRows.length}cards.jpg`;
+      link.href = hi.toDataURL("image/jpeg", 0.96);
+      link.click();
+      showToast("✅ 300 DPI A4 शीट JPG डाउनलोड हो गई!");
+    }
+
+    async function downloadA4Pdf() {
+      if (!sheetRows.length || !window.jspdf) return;
+      const hi = document.createElement("canvas");
+      await renderA4Sheet(hi, true);
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "p", unit: "mm", format: "a4", compress: true });
+      doc.addImage(hi.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, A4_W_MM, A4_H_MM, undefined, "FAST");
+
+      const stamp = await createPdfFooterStamp();
+      if (stamp) {
+        const sh = Math.max(4.2, Math.min(8, stamp.fontSizePt * 0.65));
+        const sw = Math.min(A4_W_MM - 16, sh * stamp.ratio);
+        doc.addImage(stamp.dataUrl, "PNG", (A4_W_MM - sw) / 2, A4_H_MM - sh - 1, sw, sh, "broducate_ftr", "FAST");
+      }
+
+      doc.save(`Broducate_IDCards_A4_${sheetRows.length}cards.pdf`);
+      showToast("✅ सटीक साइज़ A4 PDF डाउनलोड हो गई!");
+    }
+
+    async function printA4Sheet() {
+      if (!sheetRows.length) return;
+      const hi = document.createElement("canvas");
+      await renderA4Sheet(hi, true);
+      const dataUrl = hi.toDataURL("image/jpeg", 0.96);
+      const w = window.open("", "_blank");
+      if (!w) { showToast("कृपया प्रिंट के लिए पॉप-अप Allow करें!"); return; }
+      w.document.write(`
+        <html><head><title>Print ID Cards A4 - Broducate</title>
+        <style>
+          @page { size: 210mm 297mm portrait; margin: 0; }
+          html, body { margin: 0; padding: 0; width: 210mm; height: 297mm; background: #fff; }
+          img { width: 210mm; height: 297mm; display: block; }
+        </style></head>
+        <body><img src="${dataUrl}" onload="setTimeout(()=>{window.print(); window.close();}, 400);" /></body></html>
+      `);
+      w.document.close();
+    }
+
+    // ---------- इनिशियलाइज़ ----------
+    window.addEventListener("DOMContentLoaded", () => {
+      attachCanvasControls("front");
+      attachCanvasControls("back");
+      drawSideEditor("front");
+      drawSideEditor("back");
+      refreshQueueAndSheet();
+    });
+  </script>
+</body>
+</html>
